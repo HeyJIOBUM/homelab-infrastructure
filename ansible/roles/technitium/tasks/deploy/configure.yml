@@ -78,7 +78,7 @@
       Authorization: "Bearer {{ technitium_login.json.token }}"
     body_format: form-urlencoded
     body:
-      zone: "homelab"
+      zone: "{{ technitium_dns_zone }}"
       type: "Primary"
   register: technitium_zone
   failed_when:
