@@ -7,4 +7,4 @@ timezone: "Europe/Minsk"
 
 service_envs: ["dev", "server"]
 
-stable_bcrypt_salt: "{{ ansible_facts['machine_id'] | hash('sha256') | truncate(22, true, '') }}"
+stable_salt: "{{ ansible_facts['machine_id'] | hash('sha256') | truncate(22, true, '') }}"
