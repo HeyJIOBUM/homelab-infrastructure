@@ -13,10 +13,11 @@
 #   10. garage
 #   11. homepage
 #   12. traefik
-#   13. dnsweaver
-#   14. technitium
-#   15. vault
-#   16. step_ca
+#   13. authelia
+#   14. dnsweaver
+#   15. technitium
+#   16. vault
+#   17. step_ca
 
 - name: Undeploy amneziawg
   import_playbook: amneziawg/undeploy.yml
@@ -53,6 +54,9 @@
 
 - name: Undeploy traefik
   import_playbook: traefik/undeploy.yml
+
+- name: Undeploy authelia
+  import_playbook: authelia/undeploy.yml
 
 - name: Undeploy dnsweaver
   import_playbook: dnsweaver/undeploy.yml

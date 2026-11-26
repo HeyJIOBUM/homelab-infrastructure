@@ -1,0 +1,9 @@
+- name: Deploy authelia
+  hosts: all
+  become: yes
+  tasks:
+    - name: Deploy authelia
+      include_role:
+        name: authelia
+        tasks_from: deploy
+      tags: always

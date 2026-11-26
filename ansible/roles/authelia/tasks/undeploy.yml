@@ -1,0 +1,18 @@
+- name: Check if authelia compose file exists
+  stat:
+    path: "{{ authelia_service_dir }}/docker-compose.yml"
+  register: authelia_compose
+
+- name: Stop authelia container
+  community.docker.docker_compose_v2:
+    project_src: "{{ authelia_service_dir }}"
+    state: absent
+  when:
+    - undeploy_levels[undeploy_level] >= undeploy_levels.stop
+    - authelia_compose.stat.exists
+
+- name: Remove authelia service directory
+  file:
+    path: "{{ authelia_service_dir }}"
+    state: absent
+  when: undeploy_levels[undeploy_level] >= undeploy_levels.wipe

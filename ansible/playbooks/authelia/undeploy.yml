@@ -1,0 +1,8 @@
+- name: Undeploy authelia
+  hosts: all
+  become: yes
+  tasks:
+    - name: Undeploy authelia
+      include_role:
+        name: authelia
+        tasks_from: undeploy

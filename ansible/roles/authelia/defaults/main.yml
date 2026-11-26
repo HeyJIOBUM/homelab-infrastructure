@@ -1,0 +1,22 @@
+# Dirs
+authelia_service_dir: "{{ services_path }}/authelia"
+authelia_config_dir: "{{ authelia_service_dir }}/config"
+
+# Image
+authelia_tag: "4.39.28"
+
+# vault
+authelia_vault_path: infra/authelia
+authelia_vault_secrets:
+  - ansible_name: authelia_jwt_secret
+    vault_name: jwt_secret
+    generator: "{{ lookup('pipe', 'openssl rand -hex 32') }}"
+  - ansible_name: authelia_encryption_key
+    vault_name: encryption_key
+    generator: "{{ lookup('pipe', 'openssl rand -hex 32') }}"
+  - ansible_name: authelia_session_secret
+    vault_name: session_secret
+    generator: "{{ lookup('pipe', 'openssl rand -hex 32') }}"
+  - ansible_name: authelia_admin_password
+    vault_name: admin_password
+    generator: "{{ lookup('pipe', 'openssl rand -hex 32') }}"

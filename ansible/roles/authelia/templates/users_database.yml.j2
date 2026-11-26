@@ -1,0 +1,7 @@
+users:
+  admin:
+    displayname: "Homelab Admin"
+    password: "{{ authelia_admin_argon2_result.stdout }}"
+    email: "kirill.nichinger@gmail.com"
+    groups:
+      - "admins"

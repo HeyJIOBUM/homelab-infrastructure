@@ -5,18 +5,19 @@
 #   2. vault
 #   3. technitium
 #   4. dnsweaver
-#   5. traefik
-#   6. homepage
-#   7. garage
-#   8. ittools
-#   9. apprise
-#   10. zabbix
-#   11. syncthing
-#   12. restfox
-#   13. bytestash
-#   14. vaultwarden
-#   15. wud
-#   16. amneziawg
+#   5. authelia
+#   6. traefik
+#   7. homepage
+#   8. garage
+#   9. ittools
+#   10. apprise
+#   11. zabbix
+#   12. syncthing
+#   13. restfox
+#   14. bytestash
+#   15. vaultwarden
+#   16. wud
+#   17. amneziawg
 
 - name: Deploy step_ca
   import_playbook: step_ca/deploy.yml
@@ -33,6 +34,9 @@
 
 - name: Deploy dnsweaver
   import_playbook: dnsweaver/deploy.yml
+
+- name: Deploy authelia
+  import_playbook: authelia/deploy.yml
 
 - name: Deploy traefik
   import_playbook: traefik/deploy.yml

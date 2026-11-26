@@ -1,0 +1,55 @@
+- name: Login to vault
+  include_role:
+    name: vault
+    tasks_from: login
+  tags: always
+
+- name: Get authelia secrets
+  include_role:
+    name: authelia
+    tasks_from: read_vault_secrets
+  tags: always
+
+- name: Generate argon2 hash for authelia admin
+  ansible.builtin.shell:
+    cmd: argon2 "{{ stable_salt }}" -id -t 3 -m 16 -p 4 -e
+    stdin: "{{ authelia_admin_password }}"
+    stdin_add_newline: false
+  delegate_to: vps1
+  register: authelia_admin_argon2_result
+  changed_when: false
+  no_log: true
+
+- name: Create authelia directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ authelia_service_dir }}"
+    - "{{ authelia_config_dir }}"
+
+- name: Create configuration.yml
+  template:
+    src: configuration.yml.j2
+    dest: "{{ authelia_config_dir }}/configuration.yml"
+    mode: "0644"
+  notify: restart authelia container
+
+- name: Create users_database.yml
+  template:
+    src: users_database.yml.j2
+    dest: "{{ authelia_config_dir }}/users_database.yml"
+    mode: "0644"
+  notify: restart authelia container
+
+- name: Create docker-compose.yml
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ authelia_service_dir }}/docker-compose.yml"
+    mode: "0644"
+
+- name: Start authelia container
+  community.docker.docker_compose_v2:
+    project_src: "{{ authelia_service_dir }}"
+    state: present

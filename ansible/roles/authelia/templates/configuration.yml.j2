@@ -1,0 +1,48 @@
+server:
+  address: 'tcp://:9091/'
+
+log:
+  level: 'info'
+
+theme: 'dark'
+
+identity_validation:
+  reset_password:
+    jwt_secret: '{{ authelia_jwt_secret }}'
+
+authentication_backend:
+  file:
+    path: '/config/users_database.yml'
+
+access_control:
+  default_policy: 'deny'
+  rules:
+    - domain: '*.homelab'
+      networks:
+        - '{{ awg_subnet }}'
+      policy: 'bypass'
+    - domain: 'auth.homelab'
+      policy: 'bypass'
+    - domain: '*.homelab'
+      policy: 'one_factor'
+
+session:
+  secret: '{{ authelia_session_secret }}'
+  cookies:
+    - domain: 'auth.homelab'
+      authelia_url: 'https://auth.homelab'
+
+regulation:
+  modes: ['ip']
+  max_retries: 3
+  find_time: '2 minutes'
+  ban_time: '5 minutes'
+
+storage:
+  encryption_key: '{{ authelia_encryption_key }}'
+  local:
+    path: '/config/db.sqlite3'
+
+notifier:
+  filesystem:
+    filename: '/config/notification.txt'
