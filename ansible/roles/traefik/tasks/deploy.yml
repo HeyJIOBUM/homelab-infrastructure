@@ -27,10 +27,17 @@
     mode: "0644"
   notify: restart traefik container
 
-- name: Create dynamic config
+- name: Create step_ca config
   template:
-    src: dynamic.yml.j2
-    dest: "{{ traefik_config_dir }}/dynamic.yml"
+    src: step_ca.yml.j2
+    dest: "{{ traefik_config_dir }}/step_ca.yml"
+    mode: "0644"
+  notify: restart traefik container
+
+- name: Create authelia config
+  template:
+    src: authelia.yml.j2
+    dest: "{{ traefik_config_dir }}/authelia.yml"
     mode: "0644"
   notify: restart traefik container
 
