@@ -18,6 +18,7 @@
   loop:
     - "{{ traefik_service_dir }}"
     - "{{ traefik_config_dir }}"
+    - "{{ traefik_config_dir }}/dynamic"
     - "{{ traefik_credentials_dir }}"
 
 - name: Create traefik config
@@ -27,17 +28,17 @@
     mode: "0644"
   notify: restart traefik container
 
-- name: Create step_ca config
+- name: Create step_ca dynamic config
   template:
     src: step_ca.yml.j2
-    dest: "{{ traefik_config_dir }}/step_ca.yml"
+    dest: "{{ traefik_config_dir }}/dynamic/step_ca.yml"
     mode: "0644"
   notify: restart traefik container
 
-- name: Create authelia config
+- name: Create authelia dynamic config
   template:
     src: authelia.yml.j2
-    dest: "{{ traefik_config_dir }}/authelia.yml"
+    dest: "{{ traefik_config_dir }}/dynamic/authelia.yml"
     mode: "0644"
   notify: restart traefik container
 
