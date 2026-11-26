@@ -17,12 +17,19 @@ authentication_backend:
 access_control:
   default_policy: 'deny'
   rules:
+    - domain: 'auth.{{ technitium_dns_zone }}'
+      policy: 'bypass'
+    
+    - domain: 'traefik.{{ technitium_dns_zone }}'
+      policy: 'one_factor'
+      subject:
+        - 'group:admins'
+    
     - domain: '*.{{ technitium_dns_zone }}'
       networks:
         - '{{ awg_subnet }}'
       policy: 'bypass'
-    - domain: 'auth.{{ technitium_dns_zone }}'
-      policy: 'bypass'
+    
     - domain: '*.{{ technitium_dns_zone }}'
       policy: 'one_factor'
 

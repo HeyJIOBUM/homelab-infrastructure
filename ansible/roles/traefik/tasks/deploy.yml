@@ -1,15 +1,3 @@
-- name: Login to vault
-  include_role:
-    name: vault
-    tasks_from: login
-  tags: always
-
-- name: Get traefik secrets
-  include_role:
-    name: traefik
-    tasks_from: read_vault_secrets
-  tags: always
-
 - name: Create directories
   file:
     path: "{{ item }}"
