@@ -1,13 +1,3 @@
-- name: Login to vault
-  include_role:
-    name: vault
-    tasks_from: login
-
-- name: Get restfox secrets
-  include_role:
-    name: restfox
-    tasks_from: read_vault_secrets
-
 - name: Create directories
   file:
     path: "{{ item }}"

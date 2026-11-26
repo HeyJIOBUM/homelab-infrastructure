@@ -4,10 +4,3 @@ restfox_data_dir: "{{ restfox_service_dir }}/data"
 
 # config
 restfox_tag: "0.41.0"
-
-# Vault
-restfox_vault_path: infra/restfox
-restfox_vault_secrets:
-  - ansible_name: restfox_admin_password
-    vault_name: admin_password
-    generator: "{{ lookup('pipe', 'openssl rand -hex 32') }}"
