@@ -5,6 +5,7 @@ services:
     restart: unless-stopped
 
     environment:
+      - TZ={{ timezone }}
       - DNSWEAVER_INSTANCES=internal-dns
       - DNSWEAVER_INTERNAL_DNS_TYPE=technitium
       - DNSWEAVER_INTERNAL_DNS_URL=http://technitium:5380

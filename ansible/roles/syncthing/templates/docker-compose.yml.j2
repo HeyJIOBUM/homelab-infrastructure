@@ -5,9 +5,10 @@ services:
     restart: unless-stopped
 
     environment:
-      - PUID={{ syncthing_user }}
-      - PGID={{ syncthing_group }}
-      - STGUIAPIKEY={{ syncthing_api_key }}
+      TZ: "{{ timezone }}"
+      PUID: "{{ syncthing_user }}"
+      PGID: "{{ syncthing_group }}"
+      STGUIAPIKEY: "{{ syncthing_api_key }}"
 
     ports:
       - "127.0.0.1:{{ syncthing_host_gui_port }}:8384"

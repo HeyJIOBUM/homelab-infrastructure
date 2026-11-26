@@ -5,9 +5,9 @@ services:
     restart: unless-stopped
 
     environment:
-      - TZ={{ timezone }}
-      - WUD_AUTH_ADMIN_USER=admin
-      - WUD_AUTH_ADMIN_PASSWORD={{ wud_admin_password }}
+      TZ: "{{ timezone }}"
+      WUD_AUTH_ADMIN_USER: "admin"
+      WUD_AUTH_ADMIN_PASSWORD: "{{ wud_admin_password }}"
 
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro

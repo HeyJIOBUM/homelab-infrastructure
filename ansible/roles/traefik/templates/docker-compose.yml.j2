@@ -4,6 +4,9 @@ services:
     container_name: traefik
     restart: unless-stopped
 
+    environment:
+      TZ: "{{ timezone }}"
+
     ports:
       - "{{ awg_server_ip }}:80:80"
       - "{{ awg_server_ip }}:443:443"

@@ -5,6 +5,7 @@ services:
     restart: unless-stopped
 
     environment:
+      - TZ={{ timezone }}
       - DNS_SERVER_DOMAIN=dns.{{ technitium_dns_zone }}
       - DNS_SERVER_ADMIN_PASSWORD_FILE={{ technitium_container_admin_password_file }}
       - DNS_SERVER_LOG_USING_LOCAL_TIME=true

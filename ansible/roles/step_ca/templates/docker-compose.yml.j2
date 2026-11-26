@@ -5,6 +5,7 @@ services:
     restart: unless-stopped
 
     environment:
+      - TZ={{ timezone }}
       - DOCKER_STEPCA_INIT_NAME={{ step_ca_init_name }}
       - DOCKER_STEPCA_INIT_DNS_NAMES={{ step_ca_init_dns_names }}
       - DOCKER_STEPCA_INIT_PROVISIONER_NAME={{ step_ca_init_jwk_provisioner_name }}

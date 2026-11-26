@@ -5,9 +5,10 @@ services:
     restart: unless-stopped
 
     environment:
-      - ADMIN_TOKEN={{ vaultwarden_admin_token }}
-      - DOMAIN=https://vaultwarden.{{ technitium_dns_zone }}
-      - SIGNUPS_ALLOWED=false
+      TZ: "{{ timezone }}"
+      ADMIN_TOKEN: "{{ vaultwarden_admin_token }}"
+      DOMAIN: "https://vaultwarden.{{ technitium_dns_zone }}"
+      SIGNUPS_ALLOWED: "false"
 
     volumes:
       - {{ vaultwarden_data_dir }}:/data

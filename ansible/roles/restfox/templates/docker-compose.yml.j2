@@ -4,6 +4,9 @@ services:
     container_name: restfox
     restart: unless-stopped
 
+    environment:
+      TZ: "{{ timezone }}"
+
     volumes:
       - "{{ restfox_data_dir }}:/app/data"
 

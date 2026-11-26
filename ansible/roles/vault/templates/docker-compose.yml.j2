@@ -8,6 +8,7 @@ services:
       - IPC_LOCK
     
     environment:
+      - TZ={{ timezone }}
       - VAULT_ADDR={{ vault_proto }}://127.0.0.1:{{ vault_web_port }}
       - VAULT_CLUSTER_ADDR={{ vault_proto }}://127.0.0.1:{{ vault_cluster_port }}
       - VAULT_SKIP_VERIFY=true

@@ -4,6 +4,9 @@ services:
     container_name: garage
     restart: unless-stopped
 
+    environment:
+      TZ: "{{ timezone }}"
+
     ports:
       - "127.0.0.1:{{ garage_host_admin_port }}:{{ garage_admin_port }}"
 
@@ -46,6 +49,7 @@ services:
       - garage
 
     environment:
+      TZ: "{{ timezone }}"
       GARAGE_UI_GARAGE_ADMIN_TOKEN: "{{ garage_admin_token }}"
 
     volumes:

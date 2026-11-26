@@ -5,7 +5,8 @@ services:
     restart: unless-stopped
 
     environment:
-      - HOMEPAGE_ALLOWED_HOSTS=homepage.{{ technitium_dns_zone }}
+      TZ: "{{ timezone }}"
+      HOMEPAGE_ALLOWED_HOSTS: "homepage.{{ technitium_dns_zone }}"
 
     volumes:
       - {{ homepage_config_dir }}:/app/config

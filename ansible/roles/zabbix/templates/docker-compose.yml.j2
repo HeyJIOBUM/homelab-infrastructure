@@ -5,6 +5,7 @@ services:
     restart: unless-stopped
 
     environment:
+      TZ: "{{ timezone }}"
       POSTGRES_USER: zabbix
       POSTGRES_PASSWORD: "{{ zabbix_db_password }}"
       POSTGRES_DB: zabbix
@@ -37,6 +38,7 @@ services:
         condition: service_healthy
 
     environment:
+      TZ: "{{ timezone }}"
       DB_SERVER_HOST: zabbix-postgres
       POSTGRES_USER: zabbix
       POSTGRES_PASSWORD: "{{ zabbix_db_password }}"
@@ -67,6 +69,7 @@ services:
         condition: service_healthy
 
     environment:
+      TZ: "{{ timezone }}"
       ZBX_SERVER_HOST: zabbix-server
       DB_SERVER_HOST: zabbix-postgres
       POSTGRES_USER: zabbix
