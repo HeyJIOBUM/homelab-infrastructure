@@ -17,20 +17,20 @@ authentication_backend:
 access_control:
   default_policy: 'deny'
   rules:
-    - domain: '*.homelab'
+    - domain: '*.{{ technitium_dns_zone }}'
       networks:
         - '{{ awg_subnet }}'
       policy: 'bypass'
-    - domain: 'auth.homelab'
+    - domain: 'auth.{{ technitium_dns_zone }}'
       policy: 'bypass'
-    - domain: '*.homelab'
+    - domain: '*.{{ technitium_dns_zone }}'
       policy: 'one_factor'
 
 session:
   secret: '{{ authelia_session_secret }}'
   cookies:
-    - domain: 'auth.homelab'
-      authelia_url: 'https://auth.homelab'
+    - domain: '{{ technitium_dns_zone }}'
+      authelia_url: 'https://auth.{{ technitium_dns_zone }}'
 
 regulation:
   modes: ['ip']
