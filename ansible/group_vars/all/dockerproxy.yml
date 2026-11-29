@@ -1,0 +1,4 @@
+dockerproxy_network: "dockerproxy"
+dockerproxy_network_subnet: "172.20.0.0/16"
+dockerproxy_network_ip_range: "172.20.0.0/24"
+dockerproxy_network_gateway: "172.20.0.1"

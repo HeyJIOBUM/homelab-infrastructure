@@ -1,0 +1,28 @@
+- name: Create docker socket network
+  community.docker.docker_network:
+    name: "{{ dockerproxy_network }}"
+    internal: true
+    ipam_config:
+      - subnet: "{{ dockerproxy_network_subnet }}"
+        gateway: "{{ dockerproxy_network_gateway }}"
+        iprange: "{{ dockerproxy_network_ip_range }}"
+    state: present
+
+- name: Create directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ dockerproxy_service_dir }}"
+
+- name: Create Docker Compose
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ dockerproxy_service_dir }}/docker-compose.yml"
+    mode: "0644"
+
+- name: Start dockerproxy container
+  community.docker.docker_compose_v2:
+    project_src: "{{ dockerproxy_service_dir }}"
+    state: present

@@ -1,0 +1,24 @@
+- name: Check if dockerproxy compose file exists
+  stat:
+    path: "{{ dockerproxy_service_dir }}/docker-compose.yml"
+  register: dockerproxy_compose
+
+- name: Stop dockerproxy container
+  community.docker.docker_compose_v2:
+    project_src: "{{ dockerproxy_service_dir }}"
+    state: absent
+  when:
+    - undeploy_levels[undeploy_level] >= undeploy_levels.stop
+    - dockerproxy_compose.stat.exists
+
+- name: Remove dockerproxy service directory
+  file:
+    path: "{{ dockerproxy_service_dir }}"
+    state: absent
+  when: undeploy_levels[undeploy_level] >= undeploy_levels.wipe
+
+- name: Remove dockerproxy network
+  community.docker.docker_network:
+    name: "{{ dockerproxy_network }}"
+    state: absent
+  when: undeploy_levels[undeploy_level] >= undeploy_levels.wipe

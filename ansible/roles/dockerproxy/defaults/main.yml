@@ -1,0 +1,5 @@
+# Dirs
+dockerproxy_service_dir: "{{ services_path }}/dockerproxy"
+
+# config
+dockerproxy_tag: "3.4"

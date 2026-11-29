@@ -1,0 +1,8 @@
+- name: Undeploy dockerproxy
+  hosts: all
+  become: yes
+  tasks:
+    - name: Undeploy dockerproxy
+      include_role:
+        name: dockerproxy
+        tasks_from: undeploy

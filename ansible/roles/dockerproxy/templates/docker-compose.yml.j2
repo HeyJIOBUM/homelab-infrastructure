@@ -1,0 +1,33 @@
+services:
+  dockerproxy:
+    image: tecnativa/docker-socket-proxy:{{ dockerproxy_tag }}
+    container_name: dockerproxy
+    restart: unless-stopped
+
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /run
+    
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+    environment:
+      TZ: {{ timezone }}
+      
+      # Enabled by default
+      VERSION: "1"
+      PING: "1"
+      EVENTS: "1"
+      
+      # Read only access
+      CONTAINERS: "1"
+      IMAGES: "1"
+      NETWORKS: "1"
+
+    networks:
+      - "{{ dockerproxy_network }}"
+
+networks:
+  "{{ dockerproxy_network }}":
+    external: true
