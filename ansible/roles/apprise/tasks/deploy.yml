@@ -51,7 +51,26 @@
     force_basic_auth: true
     body_format: json
     body:
-      urls: "{{ apprise_config.urls | join(',') | default(apprise_default_url, true) }}"
+      urls: "{{ apprise_config.urls | join(',') }}"
+    status_code: 200
+  no_log: true
+  loop: "{{ apprise_default_configurations }}"
+  loop_control:
+    loop_var: apprise_config
+    label: "{{ apprise_config.config_id }}"
+
+- name: Set credentials and access for apprise configurations
+  uri:
+    url: "http://127.0.0.1:{{ apprise_host_port }}/auth/{{ apprise_config.config_id }}"
+    method: POST
+    url_username: "admin"
+    url_password: "{{ apprise_admin_password }}"
+    force_basic_auth: true
+    body_format: json
+    body:
+      access: "{{ apprise_config.access }}"
+      username: "{{ apprise_config.username }}"
+      password: "{{ apprise_config.password }}"
     status_code: 200
   no_log: true
   loop: "{{ apprise_default_configurations }}"

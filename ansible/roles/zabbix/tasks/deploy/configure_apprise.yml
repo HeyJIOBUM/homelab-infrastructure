@@ -1,4 +1,4 @@
-- name: Get apprise admin password
+- name: Get apprise creds
   include_role:
     name: apprise
     tasks_from: read_vault_secrets
@@ -42,9 +42,9 @@
           - name: "apprise_url"
             value: "http://apprise:8000/notify/zabbix_admin"
           - name: "apprise_user"
-            value: "admin"
+            value: "zabbix"
           - name: "apprise_password"
-            value: "{{ apprise_admin_password }}"
+            value: "{{ apprise_zabbix_password }}"
           - name: "subject"
             value: "{ALERT.SUBJECT}"
           - name: "message"
