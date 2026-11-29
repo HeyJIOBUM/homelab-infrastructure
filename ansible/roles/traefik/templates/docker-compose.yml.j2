@@ -12,13 +12,13 @@ services:
       - "443:443"
 
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - {{ traefik_config_dir }}:/etc/traefik
       - {{ traefik_config_dir }}/traefik.yml:/etc/traefik/traefik.yml:ro
       - {{ step_ca_system_ca_path }}:/etc/traefik/step_ca_root.crt:ro
 
     networks:
       - {{ traefik_docker_network }}
+      - {{ dockerproxy_network }}
 
     labels:
       - "traefik.enable=true"
@@ -36,4 +36,6 @@ services:
 
 networks:
   {{ traefik_docker_network }}:
+    external: true
+  {{ dockerproxy_network }}:
     external: true

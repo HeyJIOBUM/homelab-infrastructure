@@ -6,6 +6,7 @@ providers:
   docker:
     exposedByDefault: false
     network: "{{ traefik_docker_network }}"
+    endpoint: "tcp://dockerproxy:2375"
   file:
     directory: "/etc/traefik/dynamic"
     watch: true
