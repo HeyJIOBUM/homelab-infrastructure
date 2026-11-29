@@ -11,10 +11,10 @@ services:
     volumes:
       - {{ homepage_config_dir }}:/app/config
       - {{ homepage_icons_dir }}:/app/public/icons
-      - /var/run/docker.sock:/var/run/docker.sock
 
     networks:
       - {{ traefik_docker_network }}
+      - {{ dockerproxy_network }}
 
     labels:
       - "traefik.enable=true"
@@ -31,4 +31,6 @@ services:
 
 networks:
   {{ traefik_docker_network }}:
+    external: true
+  {{ dockerproxy_network }}:
     external: true
