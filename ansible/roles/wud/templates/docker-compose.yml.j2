@@ -8,13 +8,15 @@ services:
       TZ: "{{ timezone }}"
       WUD_AUTH_ADMIN_USER: "admin"
       WUD_AUTH_ADMIN_PASSWORD: "{{ wud_admin_password }}"
+      WUD_WATCHER_LOCAL_HOST: "dockerproxy"
+      WUD_WATCHER_LOCAL_PORT: "2375"
 
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - {{ wud_data_dir }}:/store
 
     networks:
       - {{ traefik_docker_network }}
+      - {{ dockerproxy_network }}
 
     labels:
       - "traefik.enable=true"
@@ -31,4 +33,6 @@ services:
 
 networks:
   {{ traefik_docker_network }}:
+    external: true
+  {{ dockerproxy_network }}:
     external: true
