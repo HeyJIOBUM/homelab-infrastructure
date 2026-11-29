@@ -5,23 +5,26 @@ services:
     restart: unless-stopped
 
     environment:
-      - TZ={{ timezone }}
-      - DNSWEAVER_INSTANCES=internal-dns
-      - DNSWEAVER_INTERNAL_DNS_TYPE=technitium
-      - DNSWEAVER_INTERNAL_DNS_URL=http://technitium:5380
-      - DNSWEAVER_INTERNAL_DNS_TOKEN_FILE={{ technitium_container_api_token_file }}
-      - DNSWEAVER_INTERNAL_DNS_ZONE={{ technitium_dns_zone }}
-      - DNSWEAVER_INTERNAL_DNS_RECORD_TYPE=A
-      - DNSWEAVER_INTERNAL_DNS_TARGET={{ awg_server_ip }}
-      - DNSWEAVER_INTERNAL_DNS_DOMAINS=*.{{ technitium_dns_zone }}
+      TZ: "{{ timezone }}"
+      DNSWEAVER_DOCKER_HOST: "tcp://dockerproxy:2375"
+      DNSWEAVER_INSTANCES: "internal-dns"
+      DNSWEAVER_INTERNAL_DNS_TYPE: "technitium"
+      DNSWEAVER_INTERNAL_DNS_URL: "http://technitium:5380"
+      DNSWEAVER_INTERNAL_DNS_TOKEN_FILE: "{{ technitium_container_api_token_file }}"
+      DNSWEAVER_INTERNAL_DNS_ZONE: "{{ technitium_dns_zone }}"
+      DNSWEAVER_INTERNAL_DNS_RECORD_TYPE: "A"
+      DNSWEAVER_INTERNAL_DNS_TARGET: "{{ awg_server_ip }}"
+      DNSWEAVER_INTERNAL_DNS_DOMAINS: "*.{{ technitium_dns_zone }}"
 
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - {{ technitium_api_token_file }}:{{ technitium_container_api_token_file }}:ro
 
     networks:
       - {{ traefik_docker_network }}
+      - {{ dockerproxy_network }}
 
 networks:
   {{ traefik_docker_network }}:
+    external: true
+  {{ dockerproxy_network }}:
     external: true
