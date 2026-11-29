@@ -5,6 +5,7 @@ api:
 providers:
   docker:
     exposedByDefault: false
+    network: "{{ traefik_docker_network }}"
   file:
     directory: "/etc/traefik/dynamic"
     watch: true
