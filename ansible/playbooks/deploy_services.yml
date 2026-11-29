@@ -18,7 +18,8 @@
 #   15. bytestash
 #   16. vaultwarden
 #   17. wud
-#   18. amneziawg
+#   18. dozzle
+#   19. amneziawg
 
 - name: Deploy step_ca
   import_playbook: step_ca/deploy.yml
@@ -74,6 +75,9 @@
 
 - name: Deploy wud
   import_playbook: wud/deploy.yml
+
+- name: Deploy dozzle
+  import_playbook: dozzle/deploy.yml
 
 - name: Deploy amneziawg
   import_playbook: amneziawg/deploy.yml

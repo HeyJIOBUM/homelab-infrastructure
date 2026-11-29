@@ -2,26 +2,30 @@
 #
 # Order:
 #   1. amneziawg
-#   2. wud
-#   3. vaultwarden
-#   4. bytestash
-#   5. restfox
-#   6. syncthing
-#   7. zabbix
-#   8. apprise
-#   9. ittools
-#   10. garage
-#   11. homepage
-#   12. traefik
-#   13. authelia
-#   14. dnsweaver
-#   15. dockerproxy
-#   16. technitium
-#   17. vault
-#   18. step_ca
+#   2. dozzle
+#   3. wud
+#   4. vaultwarden
+#   5. bytestash
+#   6. restfox
+#   7. syncthing
+#   8. zabbix
+#   9. apprise
+#   10. ittools
+#   11. garage
+#   12. homepage
+#   13. traefik
+#   14. authelia
+#   15. dnsweaver
+#   16. dockerproxy
+#   17. technitium
+#   18. vault
+#   19. step_ca
 
 - name: Undeploy amneziawg
   import_playbook: amneziawg/undeploy.yml
+
+- name: Undeploy dozzle
+  import_playbook: dozzle/undeploy.yml
 
 - name: Undeploy wud
   import_playbook: wud/undeploy.yml

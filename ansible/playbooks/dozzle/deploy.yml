@@ -1,0 +1,9 @@
+- name: Deploy dozzle
+  hosts: all
+  become: yes
+  tasks:
+    - name: Deploy dozzle
+      include_role:
+        name: dozzle
+        tasks_from: deploy
+      tags: always

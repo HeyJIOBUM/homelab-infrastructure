@@ -1,0 +1,8 @@
+- name: Undeploy dozzle
+  hosts: all
+  become: yes
+  tasks:
+    - name: Undeploy dozzle
+      include_role:
+        name: dozzle
+        tasks_from: undeploy

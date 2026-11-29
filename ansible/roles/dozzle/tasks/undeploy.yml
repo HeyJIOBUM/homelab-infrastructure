@@ -1,0 +1,18 @@
+- name: Check if dozzle compose file exists
+  stat:
+    path: "{{ dozzle_service_dir }}/docker-compose.yml"
+  register: dozzle_compose
+
+- name: Stop dozzle container
+  community.docker.docker_compose_v2:
+    project_src: "{{ dozzle_service_dir }}"
+    state: absent
+  when:
+    - undeploy_levels[undeploy_level] >= undeploy_levels.stop
+    - dozzle_compose.stat.exists
+
+- name: Remove dozzle service directory
+  file:
+    path: "{{ dozzle_service_dir }}"
+    state: absent
+  when: undeploy_levels[undeploy_level] >= undeploy_levels.wipe

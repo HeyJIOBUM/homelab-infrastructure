@@ -1,0 +1,6 @@
+# Dirs
+dozzle_service_dir: "{{ services_path }}/dozzle"
+dozzle_data_dir: "{{ dozzle_service_dir }}/data"
+
+# config
+dozzle_tag: "v11.5.0"
