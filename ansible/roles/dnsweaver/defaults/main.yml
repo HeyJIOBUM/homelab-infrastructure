@@ -7,9 +7,3 @@ technitium_container_api_token_file: "/etc/technitium/api_token"
 
 # config
 dnsweaver_tag: "v3.0.0"
-
-# vault
-technitium_vault_path: infra/technitium
-technitium_vault_secrets:
-  - ansible_name: technitium_api_token
-    vault_name: api_token

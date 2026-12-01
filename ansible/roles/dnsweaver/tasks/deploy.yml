@@ -3,10 +3,12 @@
     name: vault
     tasks_from: login
 
-- name: Get technitium api token
+- name: Get technitium creds
   include_role:
-    name: dnsweaver
-    tasks_from: read_vault_secrets
+    name: technitium
+    tasks_from: vault_operation
+  vars:
+    vault_operation: read
 
 - name: Create directories
   file:

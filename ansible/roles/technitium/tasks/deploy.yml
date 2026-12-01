@@ -16,7 +16,9 @@
 - name: Get technitium secrets
   include_role:
     name: technitium
-    tasks_from: read_vault_secrets
+    tasks_from: vault_operation
+  vars:
+    vault_operation: read
   tags:
     - technitium-install
     - technitium-configure

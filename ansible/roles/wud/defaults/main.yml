@@ -6,8 +6,14 @@ wud_data_dir: "{{ wud_service_dir }}/data"
 wud_tag: "9.8.0"
 
 # vault
-wud_vault_path: infra/wud
-wud_vault_secrets:
-  - ansible_name: wud_admin_password
-    vault_name: admin_password
-    generator: "{{ lookup('pipe', 'openssl rand -hex 32') }}"
+wud_vault_operations_supported_by_service:
+  - init
+  - read
+
+wud_vault_operation_data:
+  vault_log_service_name: wud
+  vault_service_secrets_path: infra/wud
+  vault_service_secrets:
+    - ansible_name: wud_admin_password
+      vault_name: admin_password
+      generator: "{{ lookup('pipe', 'openssl rand -hex 32') }}"

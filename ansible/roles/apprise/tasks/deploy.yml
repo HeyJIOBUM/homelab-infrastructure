@@ -7,7 +7,9 @@
 - name: Get apprise secrets
   include_role:
     name: apprise
-    tasks_from: read_vault_secrets
+    tasks_from: vault_operation
+  vars:
+    vault_operation: read
   tags: always
 
 - name: Create directories

@@ -28,14 +28,20 @@ garage_node_capacity: 5Gi
 garage_node_zone: dc1
 
 # vault
-garage_vault_path: infra/garage
-garage_vault_secrets:
-  - ansible_name: garage_rpc_secret
-    vault_name: rpc_secret
-    generator: "{{ lookup('pipe', 'openssl rand -hex 32') }}"
-  - ansible_name: garage_admin_token
-    vault_name: admin_token
-    generator: "{{ lookup('pipe', 'openssl rand -hex 32') }}"
+garage_vault_operations_supported_by_service:
+  - init
+  - read
+
+garage_vault_operation_data:
+  vault_log_service_name: garage
+  vault_service_secrets_path: infra/garage
+  vault_service_secrets:
+    - ansible_name: garage_rpc_secret
+      vault_name: rpc_secret
+      generator: "{{ lookup('pipe', 'openssl rand -hex 32') }}"
+    - ansible_name: garage_admin_token
+      vault_name: admin_token
+      generator: "{{ lookup('pipe', 'openssl rand -hex 32') }}"
 
 #---------------------------------------------------------
 # UI image

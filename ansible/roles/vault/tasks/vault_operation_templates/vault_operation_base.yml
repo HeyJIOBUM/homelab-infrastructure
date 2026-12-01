@@ -1,0 +1,52 @@
+- name: Vault operation template
+  tags: always
+  block:
+    - name: "[{{ vault_operation_data.vault_log_service_name }}] Validate common params"
+      assert:
+        that:
+          - vault_token | length > 0
+          - vault_operation | length > 0
+          - vault_operations_supported_by_service | length > 0
+          - vault_operation_data.vault_log_service_name | length > 0
+          - vault_operation_data.vault_service_secrets_path | length > 0
+          - vault_operation_data.vault_service_secrets is iterable
+          - vault_operation_data.vault_service_secrets | length > 0
+        fail_msg: >-
+          Required params:
+            vault_token
+            vault_operation
+            vault_operations_supported_by_service
+            vault_operation_data.vault_log_service_name
+            vault_operation_data.vault_service_secrets_path
+            vault_operation_data.vault_service_secrets
+      no_log: true
+
+    - name: "[{{ vault_operation_data.vault_log_service_name }}] Check whether vault_operation is supported"
+      assert:
+        that:
+          - vault_operation in vault_operations_supported_by_service
+          - vault_operation in vault_operations
+        fail_msg: >-
+          vault_operation is not supported (not in vault_operations_supported_by_service) 
+          or is not exist (not in vault_operations)
+      no_log: true
+
+    - name: "[{{ vault_operation_data.vault_log_service_name }}] Validate vault_operation_data.vault_service_secrets"
+      assert:
+        that:
+          - item | dict2items | map(attribute='key') is superset(vault_operations[vault_operation].vault_service_secret_required_keys)
+        fail_msg: >-
+          Secret {{ item }} is missing required keys.
+          Required: {{ vault_operations[vault_operation].vault_service_secret_required_keys }}.
+          Got: {{ item | dict2items | map(attribute='key') | list }}
+      loop: "{{ vault_operation_data.vault_service_secrets }}"
+      loop_control:
+        label: "{{ item.ansible_name | default(item.vault_name | default('secret')) }}"
+      no_log: true
+
+    - name: "[{{ vault_operation_data.vault_log_service_name }}] Executing operation. {{ vault_operations[vault_operation].description }}"
+      include_role:
+        name: "{{ vault_operations[vault_operation].role }}"
+        tasks_from: "{{ vault_operations[vault_operation].task }}"
+        apply:
+          tags: always

@@ -2,14 +2,13 @@
   include_role:
     name: vault
     tasks_from: login
-  tags: always
 
 - name: Get wud secrets
   include_role:
     name: wud
-    tasks_from: read_vault_secrets
-  tags: always
-
+    tasks_from: vault_operation
+  vars:
+    vault_operation: read
 
 - name: Create directories
   file:

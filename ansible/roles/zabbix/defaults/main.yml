@@ -16,17 +16,23 @@ zabbix_host_postgress_port: "5432"
 zabbix_host_web_port: "5050"
 
 # Vault
-zabbix_vault_path: infra/zabbix
-zabbix_vault_secrets:
-  - ansible_name: zabbix_db_password
-    vault_name: db_password
-    generator: "{{ lookup('pipe', 'openssl rand -hex 16') }}"
-  - ansible_name: zabbix_admin_password
-    vault_name: admin_password
-    generator: "{{ lookup('pipe', 'openssl rand -hex 16') }}"
-  - ansible_name: zabbix_pg_monitor_password
-    vault_name: pg_monitor_password
-    generator: "{{ lookup('pipe', 'openssl rand -hex 16') }}"
-  - ansible_name: zabbix_api_token
-    vault_name: api_token
-    generator: ""
+zabbix_vault_operations_supported_by_service:
+  - init
+  - read
+
+zabbix_vault_operation_data:
+  vault_log_service_name: zabbix
+  vault_service_secrets_path: infra/zabbix
+  vault_service_secrets:
+    - ansible_name: zabbix_db_password
+      vault_name: db_password
+      generator: "{{ lookup('pipe', 'openssl rand -hex 16') }}"
+    - ansible_name: zabbix_admin_password
+      vault_name: admin_password
+      generator: "{{ lookup('pipe', 'openssl rand -hex 16') }}"
+    - ansible_name: zabbix_pg_monitor_password
+      vault_name: pg_monitor_password
+      generator: "{{ lookup('pipe', 'openssl rand -hex 16') }}"
+    - ansible_name: zabbix_api_token
+      vault_name: api_token
+      generator: ""

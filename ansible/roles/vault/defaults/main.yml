@@ -42,15 +42,36 @@ ansible_secret_id_ttl: "8760h"
 ansible_token_ttl: "1h"
 ansible_token_max_ttl: "4h"
 
-# init_services_templates
+# init_services_secrets
 vault_init_roles: []
 vault_force_secrets_creation: false
 
-vault_log_service_name: "not_set"
-vault_service_secrets: []
-vault_service_secrets_path: ""
+# vault_operation_templates
+vault_operations_supported_by_service: []
+vault_operation: ""
+vault_operation_data:
+  vault_log_service_name: "not_set"
+  vault_service_secrets_path: ""
+  vault_service_secrets: []
 
-# service
+vault_operations:
+  read:
+    role: vault
+    task: vault_operation_templates/read_init_secrets
+    description: Read service secrets from vault
+    vault_service_secret_required_keys: [vault_name, ansible_name]
+  init:
+    role: vault
+    task: vault_operation_templates/generate_init_secrets
+    description: Init service secrets in vault
+    vault_service_secret_required_keys: [vault_name, ansible_name, generator]
+  slurp:
+    role: vault
+    task: vault_operation_templates/slurp_init_secrets
+    description: Read service secrets from files and save them
+    vault_service_secret_required_keys: [vault_name, ansible_name, file]
+
+# add service
 service_vault_addr_by_env:
   dev: "https://10.9.0.1:8200"
   server: "https://vault:8200"

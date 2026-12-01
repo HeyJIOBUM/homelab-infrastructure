@@ -1,0 +1,9 @@
+- name: Execute bytestash vault operation
+  include_role:
+    name: vault
+    tasks_from: vault_operation_templates/vault_operation_base
+  vars:
+    # caller must specify operation
+    # vault_operation: "..."
+    vault_operation_data: "{{ bytestash_vault_operation_data }}"
+    vault_operations_supported_by_service: "{{ bytestash_vault_operations_supported_by_service }}"
