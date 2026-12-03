@@ -1,12 +1,13 @@
 - name: Validate required variables are defined and non-empty
   assert:
     that:
-      - lookup('vars', item) is defined
-      - lookup('vars', item) is not none
-      - lookup('vars', item) | length > 0
-    fail_msg: "Required variable '{{ item }}' is missing or empty"
-    success_msg: "{{ item }} is set"
+      - lookup('vars', var_name) is defined
+      - lookup('vars', var_name) is not none
+      - lookup('vars', var_name) | length > 0
+    fail_msg: "Required variable '{{ var_name }}' is missing or empty"
+    success_msg: "{{ var_name }} is set"
   loop: "{{ preflight_required_vars }}"
   loop_control:
-    label: "{{ item }}"
+    loop_var: var_name
+    label: "Checking: {{ var_name }}"
   tags: always

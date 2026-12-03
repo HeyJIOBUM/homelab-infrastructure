@@ -141,11 +141,12 @@
         zabbix_vault_data: >-
           {{
             zabbix_vault_data | default({})
-            | combine({ item.vault_name: lookup('ansible.builtin.vars', item.ansible_name) })
+            | combine({ zabbix_secret.vault_name: lookup('ansible.builtin.vars', zabbix_secret.ansible_name) })
           }}
       loop: "{{ zabbix_vault_secrets }}"
       loop_control:
-        label: "{{ item.vault_name }}"
+        loop_var: zabbix_secret
+        label: "{{ zabbix_secret.vault_name }}"
       no_log: true
 
     - name: Save zabbix secrets with token to vault

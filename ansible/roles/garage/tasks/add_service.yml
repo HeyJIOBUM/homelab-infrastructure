@@ -14,24 +14,26 @@
   occ_automation.garage.garage_key:
     api_url: "http://127.0.0.1:{{ garage_host_admin_port }}"
     api_token: "{{ garage_admin_token }}"
-    name: "{{ service_name }}-{{ item }}-key"
+    name: "{{ service_name }}-{{ env }}-key"
     allow_create_bucket: false
   delegate_to: vps1
   register: garage_s3_key_results
   loop: "{{ service_envs }}"
   loop_control:
-    label: "{{ service_name }}-{{ item }}"
+    loop_var: env
+    label: "{{ service_name }}-{{ env }}"
 
 - name: Create S3 bucket for {{ service_name }}
   occ_automation.garage.garage_bucket:
     api_url: "http://127.0.0.1:{{ garage_host_admin_port }}"
     api_token: "{{ garage_admin_token }}"
-    name: "{{ service_name }}-{{ item }}"
+    name: "{{ service_name }}-{{ env }}"
   delegate_to: vps1
   register: garage_bucket_results
   loop: "{{ service_envs }}"
   loop_control:
-    label: "{{ service_name }}-{{ item }}"
+    loop_var: env
+    label: "{{ service_name }}-{{ env }}"
 
 - name: Grant key access to the bucket
   occ_automation.garage.garage_bucket_key:
@@ -45,8 +47,9 @@
   delegate_to: vps1
   loop: "{{ service_envs }}"
   loop_control:
+    loop_var: env
     index_var: idx
-    label: "{{ service_name }}-{{ item }}"
+    label: "{{ service_name }}-{{ env }}"
 
 - name: Save S3 credentials to Vault
   community.hashi_vault.vault_kv2_write:
@@ -54,7 +57,7 @@
     ca_cert: "{{ step_ca_system_ca_path }}"
     token: "{{ vault_token }}"
     engine_mount_point: "{{ vault_kv_engine }}"
-    path: "{{ item }}/services/{{ service_name }}/garage"
+    path: "{{ env }}/services/{{ service_name }}/garage"
     data:
       access_key_id: "{{ garage_s3_key_results.results[idx].key.access_key_id }}"
       secret_access_key: "{{ garage_s3_key_results.results[idx].key.secret_access_key }}"
@@ -62,8 +65,9 @@
   delegate_to: vps1
   loop: "{{ service_envs }}"
   loop_control:
+    loop_var: env
     index_var: idx
-    label: "{{ service_name }}-{{ item }}"
+    label: "{{ service_name }}-{{ env }}"
   when:
     - garage_s3_key_results.results[idx].key.secret_access_key is not none
     - garage_s3_key_results.results[idx].key.secret_access_key | length > 0

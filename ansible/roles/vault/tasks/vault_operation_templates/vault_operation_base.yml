@@ -34,15 +34,15 @@
     - name: "[{{ vault_operation_data.vault_log_service_name }}] Validate vault_operation_data.vault_service_secrets"
       assert:
         that:
-          - item | dict2items | map(attribute='key') is superset(vault_operations[vault_operation].vault_service_secret_required_keys)
+          - vault_secret | dict2items | map(attribute='key') is superset(vault_operations[vault_operation].vault_service_secret_required_keys)
         fail_msg: >-
-          Secret {{ item }} is missing required keys.
+          Secret {{ vault_secret }} is missing required keys.
           Required: {{ vault_operations[vault_operation].vault_service_secret_required_keys }}.
-          Got: {{ item | dict2items | map(attribute='key') | list }}
+          Got: {{ vault_secret | dict2items | map(attribute='key') | list }}
       loop: "{{ vault_operation_data.vault_service_secrets }}"
       loop_control:
-        label: "{{ item.ansible_name | default(item.vault_name | default('secret')) }}"
-      no_log: true
+        loop_var: vault_secret
+        label: "{{ vault_secret.ansible_name | default(vault_secret.vault_name | default('secret')) }}"
 
     - name: "[{{ vault_operation_data.vault_log_service_name }}] Executing operation. {{ vault_operations[vault_operation].description }}"
       include_role:

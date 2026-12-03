@@ -53,11 +53,12 @@
         technitium_vault_data: >-
           {{
             technitium_vault_data | default({})
-            | combine({ item.vault_name: lookup('ansible.builtin.vars', item.ansible_name) })
+            | combine({ technitium_secret.vault_name: lookup('vars', technitium_secret.ansible_name) })
           }}
       loop: "{{ technitium_vault_secrets }}"
       loop_control:
-        label: "{{ item.vault_name }}"
+        loop_var: technitium_secret
+        label: "{{ technitium_secret.vault_name }}"
       no_log: true
 
     - name: Save technitium secrets to vault
