@@ -45,6 +45,7 @@ ansible_token_max_ttl: "4h"
 # init_services_secrets
 vault_init_roles: []
 vault_force_secrets_creation: false
+vauld_load_role_vars_for_var_ref: true
 
 # vault_operation_templates
 vault_operations_supported_by_service: []
@@ -57,21 +58,33 @@ vault_operation_data:
 vault_operations:
   read:
     role: vault
-    task: vault_operation_templates/read_init_secrets
+    task: vault_operation_templates/read_secrets
     description: Read service secrets from vault
     vault_service_secret_required_keys: [vault_name, ansible_name]
   init:
     role: vault
-    task: vault_operation_templates/generate_init_secrets
+    task: vault_operation_templates/init_secrets
     description: Init service secrets in vault
     vault_service_secret_required_keys: [vault_name, ansible_name, generator]
-  slurp:
-    role: vault
-    task: vault_operation_templates/slurp_init_secrets
-    description: Read service secrets from files and save them
-    vault_service_secret_required_keys: [vault_name, ansible_name, file]
+
+vault_init_generators:
+  random:  "{{ role_path }}/tasks/vault_operation_templates/vault_init_generators/random.yml"
+  static:  "{{ role_path }}/tasks/vault_operation_templates/vault_init_generators/static.yml"
+  var_ref: "{{ role_path }}/tasks/vault_operation_templates/vault_init_generators/var_ref.yml"
+  file:    "{{ role_path }}/tasks/vault_operation_templates/vault_init_generators/file.yml"
+
+vault_reserved_ansible_names:
+  - vault_token
+  - vault_addr
+  - vault_kv_engine
+  - ansible_host
+  - ansible_user
+  - ansible_port
+  - hostvars
+  - groups
+  - inventory_hostname
 
 # add service
 service_vault_addr_by_env:
-  dev: "https://10.9.0.1:8200"
-  server: "https://vault:8200"
+  dev: "{{ vault_proto }}://{{ awg_server_ip }}:{{ vault_host_web_port }}"
+  server: "{{ vault_proto }}://vault:{{ vault_web_port }}"

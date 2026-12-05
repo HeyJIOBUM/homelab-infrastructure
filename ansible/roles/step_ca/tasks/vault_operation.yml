@@ -7,9 +7,3 @@
     # vault_operation: "..."
     vault_operation_data: "{{ step_ca_vault_operation_data }}"
     vault_operations_supported_by_service: "{{ step_ca_vault_operations_supported_by_service }}"
-    vault_operations:
-      init:
-        role: vault
-        task: vault_operation_templates/slurp_init_secrets
-        description: Read service secrets from files and save them
-        vault_service_secret_required_keys: [vault_name, ansible_name, file]

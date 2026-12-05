@@ -1,0 +1,15 @@
+- name: "[random] Validate params"
+  assert:
+    that:
+      - (secret.generator.length | default(32)) | int > 0
+      - (secret.generator.format | default('hex')) in ['hex', 'base64', 'urlsafe', 'alphanum']
+    fail_msg: >-
+      Invalid random generator params for '{{ secret.vault_name }}'.
+      length must be positive int, format must be one of: hex, base64, urlsafe, alphanum.
+
+- name: "[random] Generate random value"
+  set_fact:
+    "_resolved_{{ secret.vault_name }}": >-
+      {{ lookup('password', '/dev/null length=' ~ (secret.generator.length | default(32) | int)
+                ~ ' chars=' ~ (secret.generator.format | default('hex'))) }}
+  no_log: true

@@ -1,0 +1,11 @@
+- name: "[static] Validate params"
+  assert:
+    that:
+      - secret.generator.value is defined
+    fail_msg: >-
+      Static generator for '{{ secret.vault_name }}' requires 'value' parameter.
+
+- name: "[static] Set static value"
+  set_fact:
+    "_resolved_{{ secret.vault_name }}": "{{ secret.generator.value }}"
+  no_log: true

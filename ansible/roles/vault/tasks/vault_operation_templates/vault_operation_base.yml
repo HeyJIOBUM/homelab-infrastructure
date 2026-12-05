@@ -19,32 +19,39 @@
             vault_operation_data.vault_log_service_name
             vault_operation_data.vault_service_secrets_path
             vault_operation_data.vault_service_secrets
-      no_log: true
 
-    - name: "[{{ vault_operation_data.vault_log_service_name }}] Check whether vault_operation is supported"
+    - name: "[{{ vault_operation_data.vault_log_service_name }}] Check vault_operation is supported"
       assert:
         that:
           - vault_operation in vault_operations_supported_by_service
           - vault_operation in vault_operations
         fail_msg: >-
-          vault_operation is not supported (not in vault_operations_supported_by_service) 
-          or is not exist (not in vault_operations)
-      no_log: true
+          vault_operation '{{ vault_operation }}' is not supported or is not exist
+          Supported: {{ vault_operations_supported_by_service | join(', ') }}
 
-    - name: "[{{ vault_operation_data.vault_log_service_name }}] Validate vault_operation_data.vault_service_secrets"
+    - name: "[{{ vault_operation_data.vault_log_service_name }}] Validate secrets schema"
       assert:
         that:
-          - vault_secret | dict2items | map(attribute='key') is superset(vault_operations[vault_operation].vault_service_secret_required_keys)
+          - vault_secret.keys() is superset(required_keys)
+          - vault_secret.ansible_name is match('^[a-z][a-z0-9_]*$')
+          - vault_secret.ansible_name not in vault_reserved_ansible_names
+          - (vault_operation != 'init') or (vault_secret.generator.type in vault_init_generators)
         fail_msg: >-
-          Secret {{ vault_secret }} is missing required keys.
-          Required: {{ vault_operations[vault_operation].vault_service_secret_required_keys }}.
-          Got: {{ vault_secret | dict2items | map(attribute='key') | list }}
+          Secret '{{ vault_secret.vault_name | default(vault_secret) }}' has invalid schema
+          Required keys: {{ required_keys }}
+          Got: {{ vault_secret.keys() | list }}
+          ansible_name must match ^[a-z][a-z0-9_]*$, and not be reserved
+          {% if vault_operation == 'init' %}
+          generator.type must be one of: {{ vault_init_generators.keys() | list | join(', ') }}
+          {% endif %}
       loop: "{{ vault_operation_data.vault_service_secrets }}"
       loop_control:
         loop_var: vault_secret
-        label: "{{ vault_secret.ansible_name | default(vault_secret.vault_name | default('secret')) }}"
+        label: "{{ vault_secret.ansible_name }}"
+      vars:
+        required_keys: "{{ vault_operations[vault_operation].vault_service_secret_required_keys }}"
 
-    - name: "[{{ vault_operation_data.vault_log_service_name }}] Executing operation. {{ vault_operations[vault_operation].description }}"
+    - name: "[{{ vault_operation_data.vault_log_service_name }}] Executing operation: {{ vault_operations[vault_operation].description }}"
       include_role:
         name: "{{ vault_operations[vault_operation].role }}"
         tasks_from: "{{ vault_operations[vault_operation].task }}"

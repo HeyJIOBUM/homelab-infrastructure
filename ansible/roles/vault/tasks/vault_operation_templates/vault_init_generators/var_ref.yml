@@ -1,0 +1,43 @@
+- name: "[var_ref] Validate params"
+  assert:
+    that:
+      - secret.generator.var is defined
+      - secret.generator.var | length > 0
+    fail_msg: >-
+      var_ref generator for '{{ secret.vault_name }}' requires 'var' parameter
+
+- name: Load role vars if needed
+  when:
+    - vauld_load_role_vars_for_var_ref | bool
+    - init_role_path is defined
+  block:
+    - name: "[var_ref] Load defaults/main.yml from role"
+      include_vars:
+        file: "{{ init_role_path }}/defaults/main.yml"
+        name: _role_defaults
+      failed_when: false
+      register: _defaults_load
+      no_log: true
+
+    - name: "[var_ref] Load vars/main.yml from role"
+      include_vars:
+        file: "{{ init_role_path }}/vars/main.yml"
+        name: _role_vars
+      failed_when: false
+      register: _vars_load
+      no_log: true
+
+- name: "[var_ref] Merge vars into _vault_context"
+  set_fact:
+    _vault_context: >-
+      {{
+        (_vault_context | default({}))
+        | combine(_role_defaults | default({}))
+        | combine(_role_vars | default({}))
+      }}
+  no_log: true
+
+- name: "[var_ref] Set value from variable"
+  set_fact:
+    "_resolved_{{ secret.vault_name }}": "{{ _vault_context[secret.generator.var] }}"
+  no_log: true

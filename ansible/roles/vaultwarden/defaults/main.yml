@@ -16,4 +16,7 @@ vaultwarden_vault_operation_data:
   vault_service_secrets:
     - ansible_name: vaultwarden_admin_token
       vault_name: admin_token
-      generator: "{{ lookup('pipe', 'openssl rand -hex 32') }}"
+      generator:
+        type: random
+        length: 32
+        format: hex

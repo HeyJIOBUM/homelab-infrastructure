@@ -43,10 +43,18 @@ apprise_vault_operation_data:
   vault_service_secrets:
     - ansible_name: apprise_admin_password
       vault_name: admin_password
-      generator: "{{ lookup('pipe', 'openssl rand -hex 32') }}"
+      generator:
+        type: random
+        length: 32
+        format: hex
     - ansible_name: apprise_zabbix_password
       vault_name: zabbix_password
-      generator: "{{ lookup('pipe', 'openssl rand -hex 32') }}"
+      generator:
+        type: random
+        length: 32
+        format: hex
     - ansible_name: apprise_tg_bot_path
       vault_name: tg_bot_path
-      generator: !unsafe "{{ lookup('vars', 'encrypted_apprise_tg_bot_path') }}"
+      generator:
+        type: var_ref
+        var: "encrypted_apprise_tg_bot_path"

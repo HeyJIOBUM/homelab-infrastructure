@@ -17,7 +17,13 @@ bytestash_vault_operation_data:
   vault_service_secrets:
     - ansible_name: bytestash_jwt_secret
       vault_name: jwt_secret
-      generator: "{{ lookup('pipe', 'openssl rand -hex 32') }}"
+      generator:
+        type: random
+        length: 32
+        format: hex
     - ansible_name: bytestash_admin_password
       vault_name: admin_password
-      generator: "{{ lookup('pipe', 'openssl rand -hex 32') }}"
+      generator:
+        type: random
+        length: 32
+        format: hex

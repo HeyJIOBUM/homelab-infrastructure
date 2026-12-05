@@ -28,16 +28,24 @@ step_ca_vault_operation_data:
   vault_service_secrets:
     - ansible_name: step_ca_fingerprint
       vault_name: fingerprint
-      file: "{{ step_ca_fingerprint_file }}"
+      generator:
+        type: file
+        path: "{{ step_ca_fingerprint_file }}"
     - ansible_name: step_ca_init_password
       vault_name: init_password
-      file: "{{ step_ca_init_password_file }}"
+      generator:
+        type: file
+        path: "{{ step_ca_init_password_file }}"
     - ansible_name: step_ca_intermediate_ca
       vault_name: intermediate_ca
-      file: "{{ step_ca_intermediate_ca_file }}"
+      generator:
+        type: file
+        path: "{{ step_ca_intermediate_ca_file }}"
     - ansible_name: step_ca_root_ca
       vault_name: root_ca
-      file: "{{ step_ca_root_ca_file }}"
+      generator:
+        type: file
+        path: "{{ step_ca_root_ca_file }}"
 
 # Config
 step_ca_image_tag: "0.30.2"

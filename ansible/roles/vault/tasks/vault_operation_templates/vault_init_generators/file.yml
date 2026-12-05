@@ -1,0 +1,18 @@
+- name: "[file] Validate params"
+  assert:
+    that:
+      - secret.generator.path is defined
+      - secret.generator.path | length > 0
+    fail_msg: >-
+      File generator for '{{ secret.vault_name }}' requires 'path' parameter.
+
+- name: "[file] Slurp remote file"
+  ansible.builtin.slurp:
+    src: "{{ secret.generator.path }}"
+  register: _file_slurp
+  no_log: true
+
+- name: "[file] Set value from file"
+  set_fact:
+    "_resolved_{{ secret.vault_name }}": "{{ _file_slurp.content | b64decode }}"
+  no_log: true
