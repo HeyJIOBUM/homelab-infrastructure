@@ -18,7 +18,6 @@ services:
       - "traefik.http.routers.restfox.rule=Host(`restfox.{{ technitium_dns_zone }}`)"
       - "traefik.http.routers.restfox.entrypoints=websecure"
       - "traefik.http.routers.restfox.tls.certresolver=stepca"
-      - "traefik.http.routers.restfox.middlewares=authelia@file"
       - "traefik.http.services.restfox.loadbalancer.server.port=4004"
 
       - "homepage.group=Infrastructure"

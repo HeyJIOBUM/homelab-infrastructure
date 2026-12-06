@@ -26,11 +26,6 @@ access_control:
         - 'group:admins'
     
     - domain: '*.{{ technitium_dns_zone }}'
-      networks:
-        - '{{ awg_subnet }}'
-      policy: 'bypass'
-    
-    - domain: '*.{{ technitium_dns_zone }}'
       policy: 'one_factor'
 
 session:

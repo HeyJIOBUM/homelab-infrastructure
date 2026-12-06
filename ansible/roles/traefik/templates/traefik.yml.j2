@@ -24,6 +24,8 @@ entryPoints:
     address: ":443"
     http:
       tls: true
+      middlewares:
+        - authelia@file
 
 certificatesResolvers:
   stepca:
