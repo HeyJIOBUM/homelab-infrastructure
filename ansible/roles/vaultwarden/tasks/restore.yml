@@ -1,0 +1,7 @@
+- name: "Validate restore params"
+  assert:
+    that:
+      - backup_data_path | length > 0
+    fail_msg: >-
+      Required params:
+        vault_token

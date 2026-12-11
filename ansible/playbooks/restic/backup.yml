@@ -1,0 +1,8 @@
+- name: Backup services
+  hosts: all
+  become: yes
+  tasks:
+    - name: Backup services
+      include_role:
+        name: restic
+        tasks_from: backup

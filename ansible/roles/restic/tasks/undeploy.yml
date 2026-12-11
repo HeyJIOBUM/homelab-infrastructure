@@ -1,0 +1,18 @@
+- name: Check if restic compose file exists
+  stat:
+    path: "{{ restic_service_dir }}/docker-compose.yml"
+  register: restic_compose
+
+- name: Stop restic container
+  community.docker.docker_compose_v2:
+    project_src: "{{ restic_service_dir }}"
+    state: absent
+  when:
+    - undeploy_levels[undeploy_level] >= undeploy_levels.stop
+    - restic_compose.stat.exists
+
+- name: Remove restic service directory
+  file:
+    path: "{{ restic_service_dir }}"
+    state: absent
+  when: undeploy_levels[undeploy_level] >= undeploy_levels.wipe

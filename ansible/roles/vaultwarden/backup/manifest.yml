@@ -1,0 +1,11 @@
+backup_manifest:
+  pathes:
+    - "{{ vaultwarden_data_dir }}"
+
+  load_vars: []
+
+  hooks:
+    pre: []
+    post: []
+
+  priority: 10

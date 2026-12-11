@@ -1,0 +1,14 @@
+services:
+  restic:
+    image: restic/restic:{{ restic_tag }}
+    container_name: restic-backup
+    restart: unless-stopped
+    
+  backrest:
+    image: garethgeorge/backrest:{{ backrest_tag }}
+    container_name: backrest
+    restart: unless-stopped
+
+networks:
+  {{ traefik_docker_network }}:
+    external: true

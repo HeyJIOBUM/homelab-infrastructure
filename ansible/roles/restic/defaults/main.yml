@@ -1,0 +1,22 @@
+# Dirs
+restic_service_dir: "{{ services_path }}/restic"
+restic_data_dir: "{{ restic_service_dir }}/data"
+
+# config
+restic_tag: ""
+
+# vault
+restic_vault_operations_supported_by_service:
+  - init
+  - read
+
+restic_vault_operation_data:
+  vault_log_service_name: restic
+  vault_service_secrets_path: infra/restic
+  vault_service_secrets:
+    - ansible_name: restic_admin_password
+      vault_name: admin_password
+      generator:
+        type: random
+        length: 32
+        format: hex

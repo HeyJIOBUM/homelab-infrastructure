@@ -1,0 +1,8 @@
+- name: Deploy restic
+  hosts: all
+  become: yes
+  tasks:
+    - name: Deploy restic
+      include_role:
+        name: restic
+        tasks_from: deploy
