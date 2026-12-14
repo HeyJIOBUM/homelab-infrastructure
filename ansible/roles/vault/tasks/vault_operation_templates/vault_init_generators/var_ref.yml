@@ -27,17 +27,12 @@
       register: _vars_load
       no_log: true
 
-- name: "[var_ref] Merge vars into _vault_context"
-  set_fact:
-    _vault_context: >-
-      {{
-        (_vault_context | default({}))
-        | combine(_role_defaults | default({}))
-        | combine(_role_vars | default({}))
-      }}
-  no_log: true
-
 - name: "[var_ref] Set value from variable"
   set_fact:
-    "_resolved_{{ secret.vault_name }}": "{{ _vault_context[secret.generator.var] }}"
+    "_resolved_{{ secret.vault_name }}": >-
+      {{
+        (_vault_context | default({}))[secret.generator.var] | 
+        default((_role_vars | default({}))[secret.generator.var]) | 
+        default((_role_defaults | default({}))[secret.generator.var])
+      }}
   no_log: true
