@@ -1,8 +1,8 @@
-- name: Undeploy restic
+- name: Undeploy backrest
   hosts: all
   become: yes
   tasks:
-    - name: Undeploy restic
+    - name: Undeploy backrest
       include_role:
-        name: restic
+        name: backrest
         tasks_from: undeploy

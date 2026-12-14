@@ -1,0 +1,57 @@
+# Dirs
+backrest_service_dir: "{{ services_path }}/backrest"
+backrest_data_dir: "{{ backrest_service_dir }}/data"
+backrest_cache_dir: "{{ backrest_service_dir }}/cache"
+backrest_config_dir: "{{ backrest_service_dir }}/config"
+backrest_tmp_dir: "{{ backrest_service_dir }}/tmp"
+backrest_local_repos_dir: "{{ backrest_service_dir }}/repos"
+backrest_backups_dir: "{{ backrest_service_dir }}/backups"
+backrest_restores_dir: "{{ backrest_service_dir }}/restores"
+
+# config
+backrest_tag: "v1.15.1"
+backrest_port: "9898"
+
+backrest_instance_id: "backrest-homelab-internal"
+
+backrest_repos:
+  - id: local-test
+    uri: "/repos/local_test"
+    password: "{{ backrest_repos_password }}"
+    envs: []
+    flags: []
+    auto_initialize: "true"
+    prune_policy:
+      enabled: true
+      cron: "0 0 1 * *"
+      clock: "CLOCK_LAST_RUN_TIME"
+      max_unused_percent: 10
+    check_policy:
+      enabled: true
+      cron: "0 0 1 * *"
+      clock: "CLOCK_LAST_RUN_TIME"
+      read_data_subset_percent: 50
+
+# vault 
+encrypted_backrest_repos_password: !vault |
+  $ANSIBLE_VAULT;1.1;AES256
+  64393937663266323863353431626362393938643165356235353163656635666535303531396331
+  3166323165303762363838633261633265633131646165640a373762613937616431393133663437
+  61306330643164636666313939323531303139653261316231613562663037326261313062313666
+  3336376532313434370a393035326664316330636564666262336632663930356134383939313034
+  66323035653030656634623463306330643361623632656435626261383261313233396562373733
+  3233313439653235336462646262373062303938633331633738
+
+backrest_vault_operations_supported_by_service:
+  - init
+  - read
+
+backrest_vault_operation_data:
+  vault_log_service_name: backrest
+  vault_service_secrets_path: infra/backrest
+  vault_service_secrets:
+    - ansible_name: backrest_repos_password
+      vault_name: repos_password
+      generator:
+        type: var_ref
+        var: "encrypted_backrest_repos_password"

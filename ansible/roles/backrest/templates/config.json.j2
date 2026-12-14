@@ -1,0 +1,41 @@
+{
+  "instance": "{{ backrest_instance_id }}",
+  "auth": {
+    "disabled": true
+  }{% if backrest_repos | length > 0 %},
+  "repos": [{% for repo in backrest_repos +%}
+    {
+      "id": "{{ repo.id }}",
+
+      "uri": "{{ repo.uri }}",
+
+      "password": "{{ repo.password }}",
+
+      "env": [{% for env in repo.envs +%}
+        "{{ env }}"{% if not loop.last %},{% endif %}{% endfor +%}
+      ],
+
+      "flags": [{% for flag in repo.flags | default([], true) +%}
+        "{{ flag }}"{% if not loop.last %},{% endif %}{% endfor +%}
+      ],
+
+      "prunePolicy": { {% if repo.prune_policy.enabled | default(false) +%}
+        "schedule": {
+          "cron": "{{ repo.prune_policy.cron }}",
+          "clock": "{{ repo.prune_policy.clock }}"
+        },
+        "maxUnusedPercent": {{ repo.prune_policy.max_unused_percent }}
+      }{% endif %},
+
+      "checkPolicy": { {% if repo.check_policy.enabled | default(false) +%}
+        "schedule": {
+          "cron": "{{ repo.check_policy.cron }}",
+          "clock": "{{ repo.check_policy.clock }}"
+        },
+        "readDataSubsetPercent": {{ repo.check_policy.read_data_subset_percent }}
+      }{% endif %},
+
+      "autoInitialize": {{ repo.auto_initialize }}
+    }{% if not loop.last %},{% endif %}{% endfor +%}
+  ]{% endif +%}
+}

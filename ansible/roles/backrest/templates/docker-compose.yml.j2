@@ -1,0 +1,43 @@
+services:
+  backrest:
+    image: ghcr.io/garethgeorge/backrest:{{ backrest_tag }}
+    container_name: backrest
+    restart: unless-stopped
+
+    environment:
+      TZ: "{{ timezone }}"
+      BACKREST_HOST_PORT: "{{ backrest_port }}"
+      BACKREST_DATA: "/data"
+      XDG_CACHE_HOME: "/cache"
+      BACKREST_EXTERNAL_CONFIG: "/config/external_config.json" 
+      BACKREST_CONFIG: "/config/config.json"
+      TMPDIR: "/tmp"
+
+    volumes:
+      - {{ backrest_data_dir }}:/data
+      - {{ backrest_cache_dir }}:/cache
+      - {{ backrest_config_dir }}:/config
+      - {{ backrest_tmp_dir }}:/tmp
+      - {{ backrest_local_repos_dir }}:/repos
+      - {{ backrest_backups_dir }}:/backups
+      - {{ backrest_restores_dir }}:/restores
+
+    networks:
+      - {{ traefik_docker_network }}
+
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.backrest.rule=Host(`backrest.{{ technitium_dns_zone }}`)"
+      - "traefik.http.routers.backrest.entrypoints=websecure"
+      - "traefik.http.routers.backrest.tls.certresolver=stepca"
+      - "traefik.http.services.backrest.loadbalancer.server.port={{ backrest_port }}"
+
+      - "homepage.group=Infrastructure"
+      - "homepage.name=Backrest"
+      - "homepage.description=Backrest"
+      - "homepage.icon=backrest.png"
+      - "homepage.href=https://backrest.{{ technitium_dns_zone }}"
+
+networks:
+  {{ traefik_docker_network }}:
+    external: true

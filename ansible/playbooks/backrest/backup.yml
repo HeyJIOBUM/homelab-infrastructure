@@ -4,5 +4,5 @@
   tasks:
     - name: Backup services
       include_role:
-        name: restic
+        name: backrest
         tasks_from: backup
