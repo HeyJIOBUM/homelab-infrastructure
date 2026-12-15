@@ -1,0 +1,37 @@
+- name: Create directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ backrest_service_dir }}"
+    - "{{ backrest_data_dir }}"
+    - "{{ backrest_cache_dir }}"
+    - "{{ backrest_config_dir }}"
+    - "{{ backrest_tmp_dir }}"
+    - "{{ backrest_local_repos_dir }}"
+    - "{{ backrest_backups_dir }}"
+    - "{{ backrest_restores_dir }}"
+
+- name: Create backrest config
+  template:
+    src: config.json.j2
+    dest: "{{ backrest_config_dir }}/external_config.json"
+    mode: "0644"
+  notify: restart backrest container
+
+- name: Create Docker Compose
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ backrest_service_dir }}/docker-compose.yml"
+    mode: "0644"
+
+- name: Start backrest container
+  community.docker.docker_compose_v2:
+    project_src: "{{ backrest_service_dir }}"
+    state: present
+
+- name: Validate external config
+  shell: |
+    docker exec backrest /backrest --validate-config --external-config /config/external_config.json
+  changed_when: false

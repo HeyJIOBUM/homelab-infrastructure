@@ -1,0 +1,28 @@
+- name: "[{{ backup_manifest.name }}] Validate backup manifest schema"
+  assert:
+    that:
+      - backup_manifest.keys() is superset(backup_manifest_required_fields)
+    fail_msg: >-
+      backup_manifest has invalid schema
+      Required keys: {{ backup_manifest_required_fields }}
+      Got: {{ backup_manifest.keys() | list }}
+
+- name: "[{{ backup_manifest.name }}] Validate keys emptiness"
+  assert:
+    that:
+      - >-
+        (backup_manifest[key_to_validate] is boolean)
+        or (backup_manifest[key_to_validate] is number)
+        or (backup_manifest[key_to_validate] | length > 0)
+    fail_msg: >-
+      required backup_manifest key is empty
+      Key to validate: {{ key_to_validate }}
+  loop: "{{ backup_manifest_required_fields }}"
+  loop_control:
+    loop_var: key_to_validate
+
+- name: "[{{ backup_manifest.name }}] Create service backup script"
+  template:
+    src: service_backup.sh.j2
+    dest: "{{ backrest_services_orchestration_dir }}/{{ backup_manifest.priority }}_{{ backup_manifest.name }}_backup.sh"
+    mode: "0700"

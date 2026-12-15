@@ -1,12 +1,18 @@
 # Dirs
 backrest_service_dir: "{{ services_path }}/backrest"
+
 backrest_data_dir: "{{ backrest_service_dir }}/data"
 backrest_cache_dir: "{{ backrest_service_dir }}/cache"
 backrest_config_dir: "{{ backrest_service_dir }}/config"
 backrest_tmp_dir: "{{ backrest_service_dir }}/tmp"
 backrest_local_repos_dir: "{{ backrest_service_dir }}/repos"
+
 backrest_backups_dir: "{{ backrest_service_dir }}/backups"
 backrest_restores_dir: "{{ backrest_service_dir }}/restores"
+
+backrest_orchestration_dir: "{{ backrest_service_dir }}/orchestration"
+backrest_orchestration_logs_dir: "{{ backrest_orchestration_dir }}/logs"
+backrest_services_orchestration_dir: "{{ backrest_orchestration_dir }}/services"
 
 # config
 backrest_tag: "v1.15.1"
@@ -55,3 +61,36 @@ backrest_vault_operation_data:
       generator:
         type: var_ref
         var: "encrypted_backrest_repos_password"
+
+# backup
+backup_cron:
+  name: backup
+  disabled: false
+  cron_file: backup
+  user: root
+
+  minute: "0"
+  hour: "0"
+  day: "1"
+  month: "*"
+  weekday: "*"
+
+  backrest_repo_id: local-test
+
+backup_manifest_required_fields:
+  - name
+  - enabled
+  - paths
+  - priority
+
+backup_manifest:
+  name: ""
+  enabled: false
+  paths: []
+  priority: 999
+
+  hooks:
+    pre: []
+    end: []
+    success: []
+    failed: []

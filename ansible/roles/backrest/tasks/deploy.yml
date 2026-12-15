@@ -2,6 +2,7 @@
   include_role:
     name: vault
     tasks_from: login
+  tags: always
 
 - name: Get backrest secrets
   include_role:
@@ -9,41 +10,20 @@
     tasks_from: vault_operation
   vars:
     vault_operation: read
+  tags: always
 
-- name: Create directories
-  file:
-    path: "{{ item }}"
-    state: directory
-    mode: "0755"
-  loop:
-    - "{{ backrest_service_dir }}"
-    - "{{ backrest_data_dir }}"
-    - "{{ backrest_cache_dir }}"
-    - "{{ backrest_config_dir }}"
-    - "{{ backrest_tmp_dir }}"
-    - "{{ backrest_local_repos_dir }}"
-    - "{{ backrest_backups_dir }}"
-    - "{{ backrest_restores_dir }}"
+- name: Install backrest
+  include_role:
+    name: backrest
+    tasks_from: deploy/install
+    apply:
+      tags: backrest-install
+  tags: backrest-install
 
-- name: Create backrest config
-  template:
-    src: config.json.j2
-    dest: "{{ backrest_config_dir }}/external_config.json"
-    mode: "0644"
-  notify: restart backrest container
-
-- name: Create Docker Compose
-  template:
-    src: docker-compose.yml.j2
-    dest: "{{ backrest_service_dir }}/docker-compose.yml"
-    mode: "0644"
-
-- name: Start backrest container
-  community.docker.docker_compose_v2:
-    project_src: "{{ backrest_service_dir }}"
-    state: present
-
-- name: Validate external config
-  shell: |
-    docker exec backrest /backrest --validate-config --external-config /config/external_config.json
-  changed_when: false
+- name: Configure backup scripts
+  include_role:
+    name: backrest
+    tasks_from: deploy/configure
+    apply:
+      tags: backrest-configure
+  tags: backrest-configure

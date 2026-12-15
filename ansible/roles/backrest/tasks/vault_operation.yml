@@ -7,3 +7,4 @@
     # vault_operation: "..."
     vault_operation_data: "{{ backrest_vault_operation_data }}"
     vault_operations_supported_by_service: "{{ backrest_vault_operations_supported_by_service }}"
+  tags: always
