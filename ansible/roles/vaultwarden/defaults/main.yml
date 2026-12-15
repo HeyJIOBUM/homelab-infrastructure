@@ -20,3 +20,11 @@ vaultwarden_vault_operation_data:
         type: random
         length: 32
         format: hex
+
+# backup
+vaultwarden_backup_manifest:
+  name: "vaultwarden"
+  enabled: true
+  paths:
+    - "{{ vaultwarden_data_dir }}"
+  priority: 10
