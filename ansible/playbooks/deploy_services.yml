@@ -20,6 +20,7 @@
 #   17. wud
 #   18. dozzle
 #   19. amneziawg
+#   20. backrest
 
 - name: Deploy step_ca
   import_playbook: step_ca/deploy.yml

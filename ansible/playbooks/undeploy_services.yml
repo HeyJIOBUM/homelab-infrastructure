@@ -1,25 +1,26 @@
 # Undeploy all homelab services
 #
 # Order:
-#   1. amneziawg
-#   2. dozzle
-#   3. wud
-#   4. vaultwarden
-#   5. bytestash
-#   6. restfox
-#   7. syncthing
-#   8. zabbix
-#   9. apprise
-#   10. ittools
-#   11. garage
-#   12. homepage
-#   13. traefik
-#   14. authelia
-#   15. dnsweaver
-#   16. dockerproxy
-#   17. technitium
-#   18. vault
-#   19. step_ca
+#   1. backrest
+#   2. amneziawg
+#   3. dozzle
+#   4. wud
+#   5. vaultwarden
+#   6. bytestash
+#   7. restfox
+#   8. syncthing
+#   9. zabbix
+#   10. apprise
+#   11. ittools
+#   12. garage
+#   13. homepage
+#   14. traefik
+#   15. authelia
+#   16. dnsweaver
+#   17. dockerproxy
+#   18. technitium
+#   19. vault
+#   20. step_ca
 
 - name: Undeploy amneziawg
   import_playbook: amneziawg/undeploy.yml
