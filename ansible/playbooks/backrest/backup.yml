@@ -1,8 +1,0 @@
-- name: Backup services
-  hosts: all
-  become: yes
-  tasks:
-    - name: Backup services
-      include_role:
-        name: backrest
-        tasks_from: backup

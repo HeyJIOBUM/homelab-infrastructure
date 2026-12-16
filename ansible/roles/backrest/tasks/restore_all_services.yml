@@ -1,0 +1,32 @@
+- name: Find restore files in roles
+  find:
+    paths: "{{ role_path | dirname }}"
+    patterns: "restore.yml"
+    file_type: file
+    recurse: true
+  delegate_to: localhost
+  run_once: true
+  become: false
+  register: restore_files
+
+- name: Filter init files by allowed roles
+  set_fact:
+    filtered_restore_files: >-
+      {{
+        restore_files.files
+        if (service_roles_to_restore | default([]) | length == 0)
+        else (restore_files.files
+              | selectattr('path', 'search', '/' ~ (service_roles_to_restore | join('|')) ~ '/')
+              | list)
+      }}
+
+- name: Restore each filtered service
+  include_role:
+    name: "{{ restore_role_path | basename }}"
+    tasks_from: restore
+  vars:
+    restore_role_path: "{{ restore_file.path | dirname | dirname }}"
+  loop: "{{ filtered_restore_files }}"
+  loop_control:
+    loop_var: restore_file
+    label: "{{ restore_role_path | basename }}"

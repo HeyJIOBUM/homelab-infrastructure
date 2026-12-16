@@ -1,0 +1,98 @@
+- name: Login to vault
+  include_role:
+    name: vault
+    tasks_from: login
+
+- name: Get backrest secrets
+  include_role:
+    name: backrest
+    tasks_from: vault_operation
+  vars:
+    vault_operation: read
+
+- name: "[{{ backup_manifest.name }}] Validate backup manifest schema"
+  assert:
+    that:
+      - backup_manifest.keys() is superset(backup_manifest_required_fields)
+    fail_msg: >-
+      backup_manifest has invalid schema
+      Required keys: {{ backup_manifest_required_fields }}
+      Got: {{ backup_manifest.keys() | list }}
+
+- name: Get target repo
+  set_fact:
+    repo: "{{ backrest_repos | selectattr('id', 'equalto', backup_cron.backrest_repo_id) | first }}"
+  no_log: true
+
+- name: "[{{ backup_manifest.name }}] Run pre restore hooks"
+  command: "timeout {{ item.timeout | default(60) }} bash -c '{{ item.command }}'"
+  loop: "{{ backup_manifest.restore_hooks.pre | default([]) }}"
+  loop_control:
+    loop_var: item
+    label: "{{ item.command[:50] }}"
+
+- name: "[{{ backup_manifest.name }}] Run restic restore for each path"
+  command: >-
+    docker exec
+    {% for env in repo.envs | default([]) %}
+    -e "{{ env.split('=')[0] }}"
+    {% endfor %}
+    backrest restic
+    --repo "{{ repo.uri }}"
+    --password-command "printf '%s' '{{ repo.password | replace('\'', '\'\\\'\'') }}'"
+    restore {{ restore_snapshot }}
+    --target "/restores/{{ backup_manifest.name }}/{{ item | basename }}"
+    --include "/backups/{{ backup_manifest.name }}/{{ item | basename }}"
+  no_log: true
+  loop: "{{ backup_manifest.paths }}"
+  loop_control:
+    loop_var: item
+    label: "{{ item | basename }}"
+  register: _restic_restore_result
+
+- name: "[{{ backup_manifest.name }}] Copy restored data to target paths"
+  ansible.posix.synchronize:
+    src: "{{ backrest_restores_dir }}/{{ backup_manifest.name }}/{{ item | basename }}/"
+    dest: "{{ item }}/"
+    delete: yes
+  delegate_to: "{{ inventory_hostname }}"
+  loop: "{{ backup_manifest.paths }}"
+  loop_control:
+    loop_var: item
+    label: "{{ item | basename }}"
+  register: _copy_result
+
+- name: "[{{ backup_manifest.name }}] Determine restore status"
+  set_fact:
+    _restore_success: >-
+      {{
+        (_restic_restore_result.results | selectattr("failed", "true") | list | length == 0)
+        and
+        (_copy_result.results | selectattr("failed", "true") | list | length == 0)
+      }}
+
+- name: "[{{ backup_manifest.name }}] Run success hooks"
+  command: "timeout {{ item.timeout | default(60) }} bash -c '{{ item.command }}'"
+  loop: "{{ backup_manifest.restore_hooks.success | default([]) }}"
+  loop_control:
+    loop_var: item
+    label: "{{ item.command[:50] }}"
+  ignore_errors: true
+  when: _restore_success | bool
+
+- name: "[{{ backup_manifest.name }}] Run failed hooks"
+  command: "timeout {{ item.timeout | default(60) }} bash -c '{{ item.command }}'"
+  loop: "{{ backup_manifest.restore_hooks.failed | default([]) }}"
+  loop_control:
+    loop_var: item
+    label: "{{ item.command[:50] }}"
+  ignore_errors: true
+  when: not (_restore_success | bool)
+
+- name: "[{{ backup_manifest.name }}] Run end hooks"
+  command: "timeout {{ item.timeout | default(60) }} bash -c '{{ item.command }}'"
+  loop: "{{ backup_manifest.restore_hooks.end | default([]) }}"
+  loop_control:
+    loop_var: item
+    label: "{{ item.command[:50] }}"
+  ignore_errors: true

@@ -62,7 +62,7 @@ backrest_vault_operation_data:
         type: var_ref
         var: "encrypted_backrest_repos_password"
 
-# backup
+# backup / restore
 backup_cron:
   name: backup
   disabled: false
@@ -77,6 +77,9 @@ backup_cron:
 
   backrest_repo_id: local-test
 
+service_roles_to_restore: []
+restore_snapshot: "latest"
+
 backup_manifest_required_fields:
   - name
   - enabled
@@ -89,7 +92,13 @@ backup_manifest:
   paths: []
   priority: 999
 
-  hooks:
+  backup_hooks:
+    pre: []
+    end: []
+    success: []
+    failed: []
+
+  restore_hooks:
     pre: []
     end: []
     success: []

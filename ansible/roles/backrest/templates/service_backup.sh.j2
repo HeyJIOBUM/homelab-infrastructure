@@ -37,9 +37,9 @@ log "INFO" "Clearing service dir..."
 rm -rf $SERVICE_TARGET_DIR/*
 
 run_end_hooks() {
-{% if backup_manifest.hooks.end | default([]) | length > 0 %}
-    log "INFO" "Running {{ backup_manifest.hooks.end | length }} end-hooks"
-{% for hook in backup_manifest.hooks.end %}
+{% if backup_manifest.backup_hooks.end | default([]) | length > 0 %}
+    log "INFO" "Running {{ backup_manifest.backup_hooks.end | length }} end-hooks"
+{% for hook in backup_manifest.backup_hooks.end %}
     log "INFO" " > end-hook: {{ hook.command }}"
     if timeout {{ hook.timeout | default(60) }} bash -c '{{ hook.command }}' >> "$LOG_FILE" 2>&1; then
         log "INFO" "   end-hook succeeded"
@@ -53,9 +53,9 @@ run_end_hooks() {
 }
 
 run_success_hooks() {
-{% if backup_manifest.hooks.success | default([]) | length > 0 %}
-    log "INFO" "Running {{ backup_manifest.hooks.success | length }} success-hooks"
-{% for hook in backup_manifest.hooks.success %}
+{% if backup_manifest.backup_hooks.success | default([]) | length > 0 %}
+    log "INFO" "Running {{ backup_manifest.backup_hooks.success | length }} success-hooks"
+{% for hook in backup_manifest.backup_hooks.success %}
     log "INFO" " > success-hook: {{ hook.command }}"
     if timeout {{ hook.timeout | default(60) }} bash -c '{{ hook.command }}' >> "$LOG_FILE" 2>&1; then
         log "INFO" "   success-hook succeeded"
@@ -69,9 +69,9 @@ run_success_hooks() {
 }
 
 run_failed_hooks() {
-{% if backup_manifest.hooks.failed | default([]) | length > 0 %}
-    log "WARN" "Running {{ backup_manifest.hooks.failed | length }} failed-hooks"
-{% for hook in backup_manifest.hooks.failed %}
+{% if backup_manifest.backup_hooks.failed | default([]) | length > 0 %}
+    log "WARN" "Running {{ backup_manifest.backup_hooks.failed | length }} failed-hooks"
+{% for hook in backup_manifest.backup_hooks.failed %}
     log "INFO" " > failed-hook: {{ hook.command }}"
     if timeout {{ hook.timeout | default(60) }} bash -c '{{ hook.command }}' >> "$LOG_FILE" 2>&1; then
         log "INFO" "   failed-hook succeeded"
@@ -88,9 +88,9 @@ trap 'if [[ "$BACKUP_SUCCESS" == "true" ]]; then run_success_hooks; else run_fai
 
 log "INFO" "Starting backup for service: $SERVICE_NAME"
 
-{% if backup_manifest.hooks.pre | default([]) | length > 0 %}
-log "INFO" "Running {{ backup_manifest.hooks.pre | length }} pre-hooks"
-{% for hook in backup_manifest.hooks.pre %}
+{% if backup_manifest.backup_hooks.pre | default([]) | length > 0 %}
+log "INFO" "Running {{ backup_manifest.backup_hooks.pre | length }} pre-hooks"
+{% for hook in backup_manifest.backup_hooks.pre %}
 log "INFO" " > pre-hook: {{ hook.command }}"
 START_TS=$(date +%s)
 if timeout {{ hook.timeout | default(300) }} bash -c '{{ hook.command }}' >> "$LOG_FILE" 2>&1; then

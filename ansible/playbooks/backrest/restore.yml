@@ -1,0 +1,8 @@
+- name: Restore services
+  hosts: all
+  become: yes
+  tasks:
+    - name: Restore services
+      include_role:
+        name: backrest
+        tasks_from: restore_all_services
