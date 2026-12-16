@@ -11,6 +11,14 @@
     - undeploy_levels[undeploy_level] >= undeploy_levels.stop
     - backrest_compose.stat.exists
 
+- name: Remove backup cron
+  cron:
+    name: "{{ backup_cron.name }}"
+    cron_file: "{{ backup_cron.cron_file }}"
+    state: absent
+  when:
+    - undeploy_levels[undeploy_level] >= undeploy_levels.stop
+
 - name: Remove backrest service directory
   file:
     path: "{{ backrest_service_dir }}"
