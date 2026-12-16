@@ -41,7 +41,7 @@
     --repo "{{ repo.uri }}"
     --password-command "printf '%s' '{{ repo.password | replace('\'', '\'\\\'\'') }}'"
     restore {{ restore_snapshot }}
-    --target "/restores/{{ backup_manifest.name }}/{{ item | basename }}"
+    --target "/restores"
     --include "/backups/{{ backup_manifest.name }}/{{ item | basename }}"
   no_log: true
   loop: "{{ backup_manifest.paths }}"
@@ -52,7 +52,7 @@
 
 - name: "[{{ backup_manifest.name }}] Copy restored data to target paths"
   ansible.posix.synchronize:
-    src: "{{ backrest_restores_dir }}/{{ backup_manifest.name }}/{{ item | basename }}/"
+    src: "{{ backrest_restores_dir }}/backups/{{ backup_manifest.name }}/{{ item | basename }}/"
     dest: "{{ item }}/"
     delete: yes
   delegate_to: "{{ inventory_hostname }}"
