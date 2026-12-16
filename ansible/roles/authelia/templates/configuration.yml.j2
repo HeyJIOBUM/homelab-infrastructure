@@ -24,6 +24,11 @@ access_control:
       policy: 'one_factor'
       subject:
         - 'group:admins'
+
+    - domain: 'backrest.{{ technitium_dns_zone }}'
+      policy: 'one_factor'
+      subject:
+        - 'group:admins'
     
     - domain: '*.{{ technitium_dns_zone }}'
       policy: 'one_factor'
