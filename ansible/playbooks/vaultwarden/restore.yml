@@ -1,0 +1,8 @@
+- name: Restore vaultwarden
+  hosts: all
+  become: yes
+  tasks:
+    - name: Restore vaultwarden
+      include_role:
+        name: vaultwarden
+        tasks_from: restore

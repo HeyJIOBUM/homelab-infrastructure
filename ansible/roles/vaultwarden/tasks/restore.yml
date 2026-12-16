@@ -1,7 +1,6 @@
-- name: "Validate restore params"
-  assert:
-    that:
-      - backup_data_path | length > 0
-    fail_msg: >-
-      Required params:
-        vault_token
+- name: Restore vaultwarden
+  include_role:
+    name: backrest
+    tasks_from: _restore_template.yml
+  vars:
+    backup_manifest: "{{ vaultwarden_backup_manifest }}"

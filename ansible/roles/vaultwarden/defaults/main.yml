@@ -28,3 +28,9 @@ vaultwarden_backup_manifest:
   paths:
     - "{{ vaultwarden_data_dir }}"
   priority: 10
+
+  restore_hooks:
+    pre:
+      - command: "docker stop vaultwarden"
+    success:
+      - command: "docker start vaultwarden"
