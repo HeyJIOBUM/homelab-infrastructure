@@ -16,6 +16,12 @@
     dest: "{{ backrest_orchestration_dir }}/main_backup.sh"
     mode: "0700"
 
+- name: Create restic backup script
+  template:
+    src: save_backup_with_restic.sh.j2
+    dest: "{{ backrest_orchestration_dir }}/save_backup_with_restic.sh"
+    mode: "0700"
+
 - name: Collect backup manifests
   find:
     paths: "{{ role_path | dirname }}"
@@ -56,4 +62,3 @@
     day: "{{ backup_cron.day }}"
     month: "{{ backup_cron.month }}"
     weekday: "{{ backup_cron.weekday }}"
-
