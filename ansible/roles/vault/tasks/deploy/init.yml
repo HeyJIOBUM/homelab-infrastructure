@@ -29,3 +29,11 @@
     mode: 0600
   when: vault_initialized.stdout == "false"
   no_log: true
+
+- name: Save root token to env file (for docker --env-file)
+  copy:
+    content: "VAULT_TOKEN={{ root_token.stdout }}"
+    dest: "{{ vault_root_token_env_file }}"
+    mode: 0600
+  when: vault_initialized.stdout == "false"
+  no_log: true

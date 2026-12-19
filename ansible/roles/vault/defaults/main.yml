@@ -3,9 +3,11 @@ vault_service_dir: "{{ services_path }}/vault"
 
 vault_config_dir: "{{ vault_service_dir }}/config"
 vault_data_dir: "{{ vault_service_dir }}/data"
+vault_snapshots_dir: "{{ vault_service_dir }}/snapshots"
 vault_credentials_dir: "{{ vault_service_dir }}/credentials"
 vault_credentials_file: "{{ vault_credentials_dir }}/vault-keys.json"
 vault_root_token_file: "{{ vault_credentials_dir }}/.vault-root-token"
+vault_root_token_env_file: "{{ vault_credentials_dir }}/.vault-root-token.env"
 vault_ansible_creds_file: "{{ vault_credentials_dir }}/ansible.yml"
 
 vault_tls_dir: "{{ vault_service_dir }}/tls"
@@ -88,3 +90,33 @@ vault_reserved_ansible_names:
 service_vault_addr_by_env:
   dev: "{{ vault_proto }}://{{ awg_server_ip }}:{{ vault_host_web_port }}"
   server: "{{ vault_proto }}://vault:{{ vault_web_port }}"
+
+# backup
+vault_backup_manifest:
+  name: vault
+  enabled: true
+  priority: "00"
+  paths:
+    - "{{ vault_snapshots_dir }}/vault.snap"
+
+  backup_hooks:
+    pre:
+      - command: >-
+          docker exec --env-file {{ vault_root_token_env_file }} vault 
+          vault operator raft snapshot save /vault/snapshots/vault.snap
+        timeout: 300
+    end:
+      - command: "rm -f {{ vault_snapshots_dir }}/vault.snap"
+
+  restore_hooks:
+    success:
+      - command: >-
+          docker exec --env-file {{ vault_root_token_env_file }} vault 
+          vault operator raft snapshot restore -force /vault/snapshots/vault.snap
+        timeout: 300
+      - command: |
+          for i in 0 1 2; do
+            KEY=$(jq -r ".unseal_keys_b64[$i]" {{ vault_credentials_file }})
+            docker exec vault vault operator unseal $KEY
+          done
+        timeout: 300

@@ -8,13 +8,16 @@
     - "{{ vault_config_dir }}"
     - "{{ vault_credentials_dir }}"
 
-- name: Create vault data dir
+- name: Create directories belonging to a vault
   file:
-    path: "{{ vault_data_dir }}"
+    path: "{{ item }}"
     state: directory
     mode: "0755"
     owner: 100
     group: 100
+  loop:
+    - "{{ vault_data_dir }}"
+    - "{{ vault_snapshots_dir }}"
 
 - name: Create vault config
   template:

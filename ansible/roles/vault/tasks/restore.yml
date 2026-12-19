@@ -1,0 +1,6 @@
+- name: Restore vault
+  include_role:
+    name: backrest
+    tasks_from: _restore_template.yml
+  vars:
+    backup_manifest: "{{ vault_backup_manifest }}"
