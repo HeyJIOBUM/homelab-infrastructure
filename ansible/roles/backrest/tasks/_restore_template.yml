@@ -50,15 +50,27 @@
     label: "{{ item | basename }}"
   register: _restic_restore_result
 
+- name: "[{{ backup_manifest.name }}] Validate paths and determine types"
+  stat:
+    path: "{{ backrest_restores_dir }}/backups/{{ backup_manifest.name }}/{{ item | basename }}"
+  loop: "{{ backup_manifest.paths }}"
+  loop_control:
+    loop_var: item
+    label: "{{ item }}"
+  register: _path_stats
+
 - name: "[{{ backup_manifest.name }}] Copy restored data to target paths"
   ansible.posix.synchronize:
-    src: "{{ backrest_restores_dir }}/backups/{{ backup_manifest.name }}/{{ item | basename }}/"
-    dest: "{{ item }}/"
+    src: "{{ backrest_restores_dir }}/backups/{{ backup_manifest.name }}/{{ item | basename }}{{ '/' if is_path_folder }}"
+    dest: "{{ item }}{{ '/' if is_path_folder }}"
     delete: yes
+  vars:
+    is_path_folder: "{{ _path_stats.results[idx].stat.isdir | bool }}"  
   delegate_to: "{{ inventory_hostname }}"
   loop: "{{ backup_manifest.paths }}"
   loop_control:
     loop_var: item
+    index_var: idx
     label: "{{ item | basename }}"
   register: _copy_result
 
