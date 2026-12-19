@@ -90,7 +90,7 @@ backup_manifest:
   name: ""
   enabled: false
   paths: []
-  priority: 999
+  priority: "99"
 
   backup_hooks:
     pre: []
