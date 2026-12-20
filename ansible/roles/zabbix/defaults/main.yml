@@ -52,7 +52,7 @@ zabbix_vault_operation_data:
 zabbix_backup_manifest:
   name: "zabbix"
   enabled: true
-  priority: 4
+  priority: "40"
   paths:
     - "{{ zabbix_service_dir }}/zabbix_pg.dump"
 
