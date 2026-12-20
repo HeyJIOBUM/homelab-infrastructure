@@ -103,3 +103,8 @@
     hook_type: end
     hooks: "{{ backup_manifest.restore_hooks.end | default([]) }}"
     run_condition: true
+
+- name: "[{{ backup_manifest.name }}] Remove tmp restored data"
+  file:
+    path: "{{ backrest_restores_dir }}/backups/{{ backup_manifest.name }}"
+    state: absent
