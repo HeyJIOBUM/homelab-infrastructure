@@ -1,6 +1,6 @@
 - name: Restore awg
   include_role:
     name: backrest
-    tasks_from: _restore_template.yml
+    tasks_from: restore_templates/_restore_template.yml
   vars:
     backup_manifest: "{{ awg_backup_manifest }}"

@@ -14,16 +14,9 @@
       run_condition={{ run_condition | default('undefined') }}
 
 - name: "[{{ backup_manifest.name }}] Run {{ hook_type }} hooks"
-  shell:
-    executable: /bin/bash
-    cmd: |
-      set -eo pipefail
-      timeout {{ item.timeout | default(60) }} bash -c "{{ item.command | replace('"', '\\"') }}"
+  include_tasks: restore_templates/_run_single_hook_template.yml
   loop: "{{ hooks }}"
   loop_control:
-    loop_var: item
-    label: "{{ item.command[:50] | replace('\n', ' ') }}"
-  ignore_errors: "{{ item.allow_failure | default(false) | bool }}"
-  no_log: "{{ item.no_log | default(false) | bool }}"
-  when: 
-    - run_condition | bool
+    loop_var: hook_item
+    label: "{{ hook_item.command[:50] | replace('\n', ' ') if hook_item.no_log | default(false) else hidden }}"
+  when: run_condition | bool

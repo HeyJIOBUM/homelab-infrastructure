@@ -25,7 +25,7 @@
   no_log: true
 
 - name: "[{{ backup_manifest.name }}] Run pre hooks"
-  include_tasks: _restore_hook_template.yml
+  include_tasks: restore_templates/_restore_hooks_template.yml
   vars:
     hook_type: pre
     hooks: "{{ backup_manifest.restore_hooks.pre | default([]) }}"
@@ -84,21 +84,21 @@
       }}
 
 - name: "[{{ backup_manifest.name }}] Run success hooks"
-  include_tasks: _restore_hook_template.yml
+  include_tasks: restore_templates/_restore_hooks_template.yml
   vars:
     hook_type: success
     hooks: "{{ backup_manifest.restore_hooks.success | default([]) }}"
     run_condition: "{{ _restore_success | bool }}"
 
 - name: "[{{ backup_manifest.name }}] Run failed hooks"
-  include_tasks: _restore_hook_template.yml
+  include_tasks: restore_templates/_restore_hooks_template.yml
   vars:
     hook_type: failed
     hooks: "{{ backup_manifest.restore_hooks.failed | default([]) }}"
     run_condition: "{{ not (_restore_success | bool) }}"
 
 - name: "[{{ backup_manifest.name }}] Run end hooks"
-  include_tasks: _restore_hook_template.yml
+  include_tasks: restore_templates/_restore_hooks_template.yml
   vars:
     hook_type: end
     hooks: "{{ backup_manifest.restore_hooks.end | default([]) }}"
