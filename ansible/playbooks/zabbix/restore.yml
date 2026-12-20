@@ -1,0 +1,8 @@
+- name: Restore zabbix
+  hosts: all
+  become: yes
+  tasks:
+    - name: Restore zabbix
+      include_role:
+        name: zabbix
+        tasks_from: restore

@@ -47,3 +47,31 @@ zabbix_vault_operation_data:
       generator: 
         type: static
         value: ""
+
+# backup
+zabbix_backup_manifest:
+  name: "zabbix"
+  enabled: true
+  priority: 4
+  paths:
+    - "{{ zabbix_service_dir }}/zabbix_pg.dump"
+
+  backup_hooks:
+    pre:
+      - command: "docker exec zabbix-postgres pg_dump -U zabbix -Fc -f /tmp/zabbix_pg.dump zabbix"
+        timeout: 600
+      - command: "docker cp zabbix-postgres:/tmp/zabbix_pg.dump {{ zabbix_service_dir }}/zabbix_pg.dump"
+        timeout: 120
+      - command: "docker exec zabbix-postgres rm -f /tmp/zabbix_pg.dump"
+    end:
+      - command: "rm -f {{ zabbix_service_dir }}/zabbix_pg.dump"
+
+  restore_hooks:
+    success:
+      - command: "docker stop zabbix-server zabbix-web"
+      - command: "docker cp {{ zabbix_service_dir }}/zabbix_pg.dump zabbix-postgres:/tmp/zabbix_pg.dump"
+        timeout: 120
+      - command: "docker exec zabbix-postgres pg_restore -U zabbix -d zabbix --clean --if-exists /tmp/zabbix_pg.dump"
+        timeout: 600
+      - command: "docker exec zabbix-postgres rm -f /tmp/zabbix_pg.dump"
+      - command: "docker start zabbix-server zabbix-web"
