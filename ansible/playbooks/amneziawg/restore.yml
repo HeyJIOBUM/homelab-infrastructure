@@ -1,0 +1,8 @@
+- name: Restore awg
+  hosts: all
+  become: yes
+  tasks:
+    - name: Restore awg
+      include_role:
+        name: amneziawg
+        tasks_from: restore

@@ -1,0 +1,6 @@
+- name: Generate backup manifest
+  include_role:
+    name: backrest
+    tasks_from: _backup_manifest_template
+  vars:
+    backup_manifest: "{{ awg_backup_manifest }}"

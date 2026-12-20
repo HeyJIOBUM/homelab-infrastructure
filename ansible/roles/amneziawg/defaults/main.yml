@@ -4,3 +4,19 @@ awg_installer_url: "https://github.com/bivlked/amneziawg-installer/releases/down
 
 awg_port: "443"
 awg_protocol: "3.1"
+
+# backup
+awg_backup_manifest:
+  name: "awg"
+  enabled: true
+  paths:
+    - /root/awg
+    - /etc/amnezia/amneziawg
+  priority: "50"
+
+  restore_hooks:
+    pre:
+      - command: "systemctl stop awg-quick@awg0"
+    success:
+      - command: "systemctl start awg-quick@awg0"
+      - command: "systemctl is-active awg-quick@awg0"
