@@ -105,7 +105,7 @@ fi
 log "INFO" "   $PATH_{{ loop.index }} -> $SERVICE_TARGET_DIR"
 
 START_TS=$(date +%s)
-if rsync -a --delete "$PATH_{{ loop.index }}" "$SERVICE_TARGET_DIR" >> "$LOG_FILE" 2>&1; then
+if rsync -a --delete --relative "$PATH_{{ loop.index }}" "$SERVICE_TARGET_DIR" >> "$LOG_FILE" 2>&1; then
     END_TS=$(date +%s)
     log "INFO" "   copy succeeded ($((END_TS - START_TS))s)"
 else

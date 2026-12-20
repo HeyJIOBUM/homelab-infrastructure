@@ -42,17 +42,17 @@
     --password-command "printf '%s' '{{ repo.password | replace('\'', '\'\\\'\'') }}'"
     restore {{ restore_snapshot }}
     --target "/restores"
-    --include "/backups/{{ backup_manifest.name }}/{{ item | basename }}"
+    --include "/backups/{{ backup_manifest.name }}/{{ item }}"
   no_log: true
   loop: "{{ backup_manifest.paths }}"
   loop_control:
     loop_var: item
-    label: "{{ item | basename }}"
+    label: "{{ item }}"
   register: _restic_restore_result
 
 - name: "[{{ backup_manifest.name }}] Validate paths and determine types"
   stat:
-    path: "{{ backrest_restores_dir }}/backups/{{ backup_manifest.name }}/{{ item | basename }}"
+    path: "{{ backrest_restores_dir }}/backups/{{ backup_manifest.name }}/{{ item }}"
   loop: "{{ backup_manifest.paths }}"
   loop_control:
     loop_var: item
@@ -61,7 +61,7 @@
 
 - name: "[{{ backup_manifest.name }}] Copy restored data to target paths"
   ansible.posix.synchronize:
-    src: "{{ backrest_restores_dir }}/backups/{{ backup_manifest.name }}/{{ item | basename }}{{ '/' if is_path_folder }}"
+    src: "{{ backrest_restores_dir }}/backups/{{ backup_manifest.name }}/{{ item }}{{ '/' if is_path_folder }}"
     dest: "{{ item }}{{ '/' if is_path_folder }}"
     delete: yes
   vars:
@@ -71,7 +71,7 @@
   loop_control:
     loop_var: item
     index_var: idx
-    label: "{{ item | basename }}"
+    label: "{{ item }}"
   register: _copy_result
 
 - name: "[{{ backup_manifest.name }}] Determine restore status"
