@@ -53,7 +53,12 @@ rm -rf $SERVICE_TARGET_DIR/*
         log "INFO" "   {{ hook_type }}-hook succeeded ($((END_TS - START_TS))s)"
     else
         END_TS=$(date +%s)
-        log "WARN" "   {{ hook_type }}-hook failed ($((END_TS - START_TS))s)"
+{% if hook.allow_failure | default(false) %}
+        log "WARN" "   {{ hook_type }}-hook failed, but allow_failure is true (continuing) ($((END_TS - START_TS))s)"
+{% else %}
+        log "ERROR" "   {{ hook_type }}-hook failed ($((END_TS - START_TS))s)"
+        exit 1
+{% endif %}
     fi
 {% endfor %}
 {% else %}
