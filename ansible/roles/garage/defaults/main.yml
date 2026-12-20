@@ -79,3 +79,21 @@ garage_ui_log_format: "text"
 
 # UI CORS
 garage_ui_cors_origins: ["*"]
+
+#---------------------------------------------------------
+# backup
+garage_backup_manifest:
+  name: "garage"
+  enabled: true
+  priority: "15"
+  paths:
+    - "{{ garage_config_dir }}"
+    - "{{ garage_data_dir }}"
+    - "{{ garage_meta_dir }}"
+    - "{{ garage_credentials_dir }}"
+  restore_hooks:
+    pre:
+      - command: "docker stop garage"
+    success:
+      - command: "docker start garage"
+      - command: "docker exec garage /garage status"

@@ -1,0 +1,8 @@
+- name: Restore garage
+  hosts: all
+  become: yes
+  tasks:
+    - name: Restore garage
+      include_role:
+        name: garage
+        tasks_from: restore

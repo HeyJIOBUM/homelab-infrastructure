@@ -1,0 +1,6 @@
+- name: Restore garage
+  include_role:
+    name: backrest
+    tasks_from: restore_templates/_restore_template.yml
+  vars:
+    backup_manifest: "{{ garage_backup_manifest }}"
