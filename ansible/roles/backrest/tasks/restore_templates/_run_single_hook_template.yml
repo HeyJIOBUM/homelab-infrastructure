@@ -3,6 +3,8 @@
     executable: /bin/bash
     cmd: |
       set -eo pipefail
-      timeout {{ hook_item.timeout | default(60) }} bash -c "{{ hook_item.command | replace('"', '\\"') }}"
+      timeout {{ hook_item.timeout | default(60) }} bash << 'EOF'
+      {{ hook_item.command }}
+      EOF
   ignore_errors: "{{ hook_item.allow_failure | default(false) | bool }}"
   no_log: "{{ hook_item.no_log | default(false) | bool }}"
