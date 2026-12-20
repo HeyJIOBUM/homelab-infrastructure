@@ -38,3 +38,18 @@ syncthing_vault_operation_data:
         type: random
         length: 32
         format: hex
+
+# backup
+syncthing_backup_manifest:
+  name: "syncthing"
+  enabled: true
+  priority: "60"
+  paths:
+    - "{{ syncthing_data_dir }}"
+    - "{{ syncthing_config_dir }}"
+
+  restore_hooks:
+    pre:
+      - command: "docker stop syncthing"
+    success:
+      - command: "docker start syncthing"

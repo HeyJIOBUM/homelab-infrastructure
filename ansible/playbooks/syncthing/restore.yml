@@ -1,0 +1,8 @@
+- name: Restore syncthing
+  hosts: all
+  become: yes
+  tasks:
+    - name: Restore syncthing
+      include_role:
+        name: syncthing
+        tasks_from: restore
