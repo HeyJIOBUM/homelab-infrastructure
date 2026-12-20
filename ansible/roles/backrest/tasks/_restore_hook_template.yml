@@ -13,7 +13,7 @@
       hooks={{ hooks | default('undefined') }},
       run_condition={{ run_condition | default('undefined') }}
 
-- name: "[{{ backup_manifest.name }}] Run {{ hook_type }} hooks (visible)"
+- name: "[{{ backup_manifest.name }}] Run {{ hook_type }} hooks"
   shell:
     executable: /bin/bash
     cmd: |
