@@ -89,3 +89,18 @@ tls_owner: "root"
 tls_group: "root"
 tls_cert_mode: "0644"
 tls_key_mode: "0600"
+
+# backup
+step_ca_backup_manifest:
+  name: "step_ca"
+  enabled: true
+  paths:
+    - "{{ step_ca_data_dir }}"
+    - "{{ step_ca_credentials_dir }}"
+  priority: "01"
+
+  restore_hooks:
+    pre:
+      - command: "docker stop step-ca"
+    success:
+      - command: "docker start step-ca"

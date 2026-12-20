@@ -1,0 +1,6 @@
+- name: Restore step ca
+  include_role:
+    name: backrest
+    tasks_from: _restore_template.yml
+  vars:
+    backup_manifest: "{{ step_ca_backup_manifest }}"
