@@ -7,10 +7,8 @@
 
 {% if not backup_manifest.enabled %}
 # ============================================================
-
 # SCRIPT IS DISABLED
 exit 0
-
 # ============================================================
 {% endif %}
 
@@ -36,77 +34,58 @@ log "INFO" "Start date: $(date)"
 log "INFO" "Clearing service dir..."
 rm -rf $SERVICE_TARGET_DIR/*
 
-run_end_hooks() {
-{% if backup_manifest.backup_hooks.end | default([]) | length > 0 %}
-    log "INFO" "Running {{ backup_manifest.backup_hooks.end | length }} end-hooks"
-{% for hook in backup_manifest.backup_hooks.end %}
-    log "INFO" " > end-hook: {{ hook.command }}"
-    if timeout {{ hook.timeout | default(60) }} bash -c '{{ hook.command }}' >> "$LOG_FILE" 2>&1; then
-        log "INFO" "   end-hook succeeded"
+# ============================================================
+# HOOKS
+# ============================================================
+
+{% macro run_hooks(hooks, hook_type, default_timeout=60) %}
+{% if hooks | default([]) | length > 0 %}
+    log "{{ 'WARN' if hook_type == 'failed' else 'INFO' }}" "Running {{ hooks | length }} {{ hook_type }}-hooks"
+{% for hook in hooks %}
+{% if hook.no_log | default(false) %}
+    log "INFO" " > {{ hook_type }}-hook: [hidden]"
+{% else %}
+    log "INFO" " > {{ hook_type }}-hook: {{ hook.command }}"
+{% endif %}
+    START_TS=$(date +%s)
+    if timeout {{ hook.timeout | default(default_timeout) }} bash -c '{{ hook.command }}' >> "$LOG_FILE" 2>&1; then
+        END_TS=$(date +%s)
+        log "INFO" "   {{ hook_type }}-hook succeeded ($((END_TS - START_TS))s)"
     else
-        log "WARN" "   end-hook failed (continuing)"
+        END_TS=$(date +%s)
+        log "WARN" "   {{ hook_type }}-hook failed ($((END_TS - START_TS))s)"
     fi
 {% endfor %}
 {% else %}
-    log "DEBUG" "No end-hooks defined"
+    log "DEBUG" "No {{ hook_type }}-hooks defined"
 {% endif %}
+{% endmacro %}
+
+run_end_hooks() {
+{{ run_hooks(backup_manifest.backup_hooks.end, 'end') }}
 }
 
 run_success_hooks() {
-{% if backup_manifest.backup_hooks.success | default([]) | length > 0 %}
-    log "INFO" "Running {{ backup_manifest.backup_hooks.success | length }} success-hooks"
-{% for hook in backup_manifest.backup_hooks.success %}
-    log "INFO" " > success-hook: {{ hook.command }}"
-    if timeout {{ hook.timeout | default(60) }} bash -c '{{ hook.command }}' >> "$LOG_FILE" 2>&1; then
-        log "INFO" "   success-hook succeeded"
-    else
-        log "WARN" "   success-hook failed"
-    fi
-{% endfor %}
-{% else %}
-    log "DEBUG" "No success-hooks defined"
-{% endif %}
+{{ run_hooks(backup_manifest.backup_hooks.success, 'success') }}
 }
 
 run_failed_hooks() {
-{% if backup_manifest.backup_hooks.failed | default([]) | length > 0 %}
-    log "WARN" "Running {{ backup_manifest.backup_hooks.failed | length }} failed-hooks"
-{% for hook in backup_manifest.backup_hooks.failed %}
-    log "INFO" " > failed-hook: {{ hook.command }}"
-    if timeout {{ hook.timeout | default(60) }} bash -c '{{ hook.command }}' >> "$LOG_FILE" 2>&1; then
-        log "INFO" "   failed-hook succeeded"
-    else
-        log "WARN" "   failed-hook failed"
-    fi
-{% endfor %}
-{% else %}
-    log "DEBUG" "No failed-hooks defined"
-{% endif %}
+{{ run_hooks(backup_manifest.backup_hooks.failed, 'failed') }}
 }
+
 
 trap 'if [[ "$BACKUP_SUCCESS" == "true" ]]; then run_success_hooks; else run_failed_hooks; fi; run_end_hooks' EXIT
 
+# ============================================================
+# MAIN
+# ============================================================
+
 log "INFO" "Starting backup for service: $SERVICE_NAME"
 
-{% if backup_manifest.backup_hooks.pre | default([]) | length > 0 %}
-log "INFO" "Running {{ backup_manifest.backup_hooks.pre | length }} pre-hooks"
-{% for hook in backup_manifest.backup_hooks.pre %}
-log "INFO" " > pre-hook: {{ hook.command }}"
-START_TS=$(date +%s)
-if timeout {{ hook.timeout | default(300) }} bash -c '{{ hook.command }}' >> "$LOG_FILE" 2>&1; then
-    END_TS=$(date +%s)
-    log "INFO" "   pre-hook succeeded ($((END_TS - START_TS))s)"
-else
-    END_TS=$(date +%s)
-    log "ERROR" "   pre-hook failed ($((END_TS - START_TS))s)"
-    exit 1
-fi
-{% endfor %}
-{% else %}
-log "INFO" "No pre-hooks defined"
-{% endif %}
+# Pre-hooks
+{{ run_hooks(backup_manifest.backup_hooks.pre, 'pre') }}
 
-
+# Copy paths
 {% if backup_manifest.paths | default([]) | length > 0 %}
 log "INFO" "Copying {{ backup_manifest.paths | length }} paths to $SERVICE_TARGET_DIR"
 mkdir -p "$SERVICE_TARGET_DIR"
@@ -133,7 +112,6 @@ fi
 {% else %}
 log "WARN" "No paths defined for backup"
 {% endif %}
-
 
 BACKUP_SUCCESS=true
 log "INFO" "Backup completed successfully for service: $SERVICE_NAME"

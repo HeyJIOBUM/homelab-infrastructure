@@ -30,6 +30,7 @@ SUCCESS=0
 FAILED=0
 FAILED_LIST=()
 for file in $BACKUP_SCRIPTS_DIR/*.sh; do
+    log "INFO" "========================================"
     log "INFO" "Backup service $file"
 
     START_TS=$(date +%s)

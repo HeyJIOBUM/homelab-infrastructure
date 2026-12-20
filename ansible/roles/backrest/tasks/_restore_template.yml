@@ -24,12 +24,12 @@
     repo: "{{ backrest_repos | selectattr('id', 'equalto', backup_cron.backrest_repo_id) | first }}"
   no_log: true
 
-- name: "[{{ backup_manifest.name }}] Run pre restore hooks"
-  command: "timeout {{ item.timeout | default(60) }} bash -c '{{ item.command }}'"
-  loop: "{{ backup_manifest.restore_hooks.pre | default([]) }}"
-  loop_control:
-    loop_var: item
-    label: "{{ item.command[:50] }}"
+- name: "[{{ backup_manifest.name }}] Run pre hooks"
+  include_tasks: _restore_hook_template.yml
+  vars:
+    hook_type: pre
+    hooks: "{{ backup_manifest.restore_hooks.pre | default([]) }}"
+    run_condition: true
 
 - name: "[{{ backup_manifest.name }}] Run restic restore for each path"
   command: >-
@@ -84,27 +84,22 @@
       }}
 
 - name: "[{{ backup_manifest.name }}] Run success hooks"
-  command: "timeout {{ item.timeout | default(60) }} bash -c '{{ item.command }}'"
-  loop: "{{ backup_manifest.restore_hooks.success | default([]) }}"
-  loop_control:
-    loop_var: item
-    label: "{{ item.command[:50] }}"
-  ignore_errors: true
-  when: _restore_success | bool
+  include_tasks: _restore_hook_template.yml
+  vars:
+    hook_type: success
+    hooks: "{{ backup_manifest.restore_hooks.success | default([]) }}"
+    run_condition: "{{ _restore_success | bool }}"
 
 - name: "[{{ backup_manifest.name }}] Run failed hooks"
-  command: "timeout {{ item.timeout | default(60) }} bash -c '{{ item.command }}'"
-  loop: "{{ backup_manifest.restore_hooks.failed | default([]) }}"
-  loop_control:
-    loop_var: item
-    label: "{{ item.command[:50] }}"
-  ignore_errors: true
-  when: not (_restore_success | bool)
+  include_tasks: _restore_hook_template.yml
+  vars:
+    hook_type: failed
+    hooks: "{{ backup_manifest.restore_hooks.failed | default([]) }}"
+    run_condition: "{{ not (_restore_success | bool) }}"
 
 - name: "[{{ backup_manifest.name }}] Run end hooks"
-  command: "timeout {{ item.timeout | default(60) }} bash -c '{{ item.command }}'"
-  loop: "{{ backup_manifest.restore_hooks.end | default([]) }}"
-  loop_control:
-    loop_var: item
-    label: "{{ item.command[:50] }}"
-  ignore_errors: true
+  include_tasks: _restore_hook_template.yml
+  vars:
+    hook_type: end
+    hooks: "{{ backup_manifest.restore_hooks.end | default([]) }}"
+    run_condition: true

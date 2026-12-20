@@ -1,0 +1,51 @@
+- name: "[{{ backup_manifest.name }}] Validate required agrs"
+  assert:
+    that:
+      - hook_type is defined
+      - hook_type | length > 0
+      - hooks is defined
+      - hooks is iterable
+      - run_condition is defined
+      - run_condition is boolean
+    fail_msg: >-
+      Required variables not defined or invalid:
+      hook_type={{ hook_type | default('undefined') }},
+      hooks={{ hooks | default('undefined') }},
+      run_condition={{ run_condition | default('undefined') }}
+
+- name: "[{{ backup_manifest.name }}] Split hooks into visible and hidden"
+  set_fact:
+    _visible_hooks: "{{ hooks | rejectattr('no_log', 'defined') | list }}"
+    _hidden_hooks: "{{ hooks | selectattr('no_log', 'defined') | selectattr('no_log', 'equalto', true) | list }}"
+  no_log: true
+
+- name: "[{{ backup_manifest.name }}] Run {{ hook_type }} hooks (visible)"
+  shell:
+    executable: /bin/bash
+    cmd: |
+      set -eo pipefail
+      timeout {{ item.timeout | default(60) }} bash -c "{{ item.command | replace('"', '\\"') }}"
+  loop: "{{ _visible_hooks }}"
+  loop_control:
+    loop_var: item
+    label: "{{ item.command[:50] | replace('\n', ' ') }}"
+  ignore_errors: true
+  when: 
+    - run_condition | bool
+    - _visible_hooks | length > 0
+
+- name: "[{{ backup_manifest.name }}] Run {{ hook_type }} hooks (hidden)"
+  shell:
+    executable: /bin/bash
+    cmd: |
+      set -eo pipefail
+      timeout {{ item.timeout | default(60) }} bash -c "{{ item.command | replace('"', '\\"') }}"
+  loop: "{{ _hidden_hooks }}"
+  loop_control:
+    loop_var: item
+    label: "hidden hook"
+  ignore_errors: true
+  no_log: true
+  when: 
+    - run_condition | bool
+    - _hidden_hooks | length > 0
