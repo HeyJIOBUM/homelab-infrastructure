@@ -5,6 +5,20 @@ authelia_config_dir: "{{ authelia_service_dir }}/config"
 # Image
 authelia_tag: "4.39.28"
 
+# config
+# concatenate with _authelia_pluggable_config var in all _authelia_pluggable_config.yml tasks
+common_authelia_pluggable_config:
+  oidc_clients: []
+  access_control_rules:
+    # first static rule
+    - domain: 'auth.{{ technitium_dns_zone }}'
+      policy: 'bypass'
+      priority: 0
+    # last static rule
+    - domain: '*.{{ technitium_dns_zone }}'
+      policy: 'one_factor'
+      priority: 999
+
 # vault
 authelia_vault_operations_supported_by_service:
   - init
@@ -37,4 +51,10 @@ authelia_vault_operation_data:
       generator:
         type: random
         length: 32
+        format: hex
+    - ansible_name: authelia_oidc_hmac_secret
+      vault_name: oidc_hmac_secret
+      generator:
+        type: random
+        length: 128
         format: hex

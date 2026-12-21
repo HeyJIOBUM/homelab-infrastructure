@@ -17,21 +17,10 @@ authentication_backend:
 access_control:
   default_policy: 'deny'
   rules:
-    - domain: 'auth.{{ technitium_dns_zone }}'
-      policy: 'bypass'
-    
-    - domain: 'traefik.{{ technitium_dns_zone }}'
-      policy: 'one_factor'
-      subject:
-        - 'group:admins'
-
-    - domain: 'backrest.{{ technitium_dns_zone }}'
-      policy: 'one_factor'
-      subject:
-        - 'group:admins'
-    
-    - domain: '*.{{ technitium_dns_zone }}'
-      policy: 'one_factor'
+{% for rule in common_authelia_pluggable_config.access_control_rules | default([]) | sort(attribute='priority') %}
+{% set clean_rule = rule | dict2items | rejectattr('key', 'equalto', 'priority') | list | items2dict %}
+    - {{ clean_rule | to_nice_yaml(indent=2) | trim | indent(6, first=False) }}
+{% endfor %}
 
 session:
   secret: '{{ authelia_session_secret }}'
@@ -53,3 +42,16 @@ storage:
 notifier:
   filesystem:
     filename: '/config/notification.txt'
+
+identity_providers:
+  oidc:
+    hmac_secret: '{{ authelia_oidc_hmac_secret }}'
+    jwks:
+      - key_id: 'default'
+        algorithm: 'RS256'
+{% if common_authelia_pluggable_config.oidc_clients | default([]) | length > 0 %}
+    clients:
+{% for client in common_authelia_pluggable_config.oidc_clients %}
+      - {{ client | to_nice_yaml(indent=2) | trim | indent(8, first=False) }}
+{% endfor %}
+{% endif %}

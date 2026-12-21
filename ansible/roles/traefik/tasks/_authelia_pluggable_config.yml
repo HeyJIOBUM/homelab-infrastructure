@@ -1,0 +1,9 @@
+- name: "[traefik] define local authelia config"
+  set_fact:
+    _authelia_pluggable_config:
+      access_control_rules:
+        - priority: 10
+          domain: 'traefik.{{ technitium_dns_zone }}'
+          policy: 'one_factor'
+          subject:
+            - 'group:admins'
