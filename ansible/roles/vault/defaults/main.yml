@@ -70,10 +70,11 @@ vault_operations:
     vault_service_secret_required_keys: [vault_name, ansible_name, generator]
 
 vault_init_generators:
-  random:  "{{ role_path }}/tasks/vault_operation_templates/vault_init_generators/random.yml"
-  static:  "{{ role_path }}/tasks/vault_operation_templates/vault_init_generators/static.yml"
-  var_ref: "{{ role_path }}/tasks/vault_operation_templates/vault_init_generators/var_ref.yml"
-  file:    "{{ role_path }}/tasks/vault_operation_templates/vault_init_generators/file.yml"
+  random:      "{{ role_path }}/tasks/vault_operation_templates/vault_init_generators/random.yml"
+  static:      "{{ role_path }}/tasks/vault_operation_templates/vault_init_generators/static.yml"
+  var_ref:     "{{ role_path }}/tasks/vault_operation_templates/vault_init_generators/var_ref.yml"
+  file:        "{{ role_path }}/tasks/vault_operation_templates/vault_init_generators/file.yml"
+  openssl_key: "{{ role_path }}/tasks/vault_operation_templates/vault_init_generators/openssl_key.yml"
 
 vault_reserved_ansible_names:
   - vault_token

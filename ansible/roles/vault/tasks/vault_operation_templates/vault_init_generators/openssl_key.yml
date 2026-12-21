@@ -1,0 +1,24 @@
+- name: "[openssl_key] Validate params"
+  assert:
+    that:
+      - secret.generator.size is defined
+      - secret.generator.format is defined
+      - secret.generator.algorithm is defined
+    fail_msg: >-
+      Invalid openssl_key generator params. Required keys
+      size: {{ secret.generator.size }}
+      format: {{ secret.generator.format }}
+      algorithm: {{ secret.generator.algorithm }}
+
+- name: "[openssl_key] Generate private key"
+  community.crypto.openssl_privatekey_pipe:
+    type: "{{ secret.generator.algorithm }}"
+    size: "{{ secret.generator.size | int }}"
+    format: "{{ secret.generator.format }}"
+  register: _openssl_key_result
+  no_log: true
+
+- name: "[openssl_key] Set resolved fact"
+  set_fact:
+    "_resolved_{{ secret.vault_name }}": "{{ _openssl_key_result.privatekey }}"
+  no_log: true
