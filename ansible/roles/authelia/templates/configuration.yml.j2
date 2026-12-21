@@ -43,13 +43,14 @@ notifier:
   filesystem:
     filename: '/config/notification.txt'
 
+{% if common_authelia_pluggable_config.oidc_clients | default([]) | length > 0 %}
 identity_providers:
   oidc:
     hmac_secret: '{{ authelia_oidc_hmac_secret }}'
     jwks:
-      - key_id: 'default'
-        algorithm: 'RS256'
-{% if common_authelia_pluggable_config.oidc_clients | default([]) | length > 0 %}
+      - algorithm: 'RS256'
+        key: |
+{{ authelia_oidc_jwks_key | trim | indent(10, first=True) }}
     clients:
 {% for client in common_authelia_pluggable_config.oidc_clients %}
       - {{ client | to_nice_yaml(indent=2) | trim | indent(8, first=False) }}

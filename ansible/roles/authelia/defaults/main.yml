@@ -58,3 +58,10 @@ authelia_vault_operation_data:
         type: random
         length: 128
         format: hex
+    - ansible_name: authelia_oidc_jwks_key
+      vault_name: oidc_jwks_key
+      generator:
+        type: openssl_key
+        size: 4096
+        format: pkcs8
+        algorithm: RSA
