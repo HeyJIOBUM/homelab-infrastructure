@@ -19,9 +19,6 @@ services:
     networks:
       - {{ traefik_docker_network }}
 
-    dns:
-      - "{{ technitium_docker_ip }}"
-
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U zabbix -d zabbix"]
       interval: 10s
@@ -48,9 +45,6 @@ services:
 
     networks:
       - {{ traefik_docker_network }}
-
-    dns:
-      - "{{ technitium_docker_ip }}"
 
     healthcheck:
       test: ["CMD-SHELL", "nc -z localhost 10051 || exit 1"]
@@ -82,9 +76,6 @@ services:
 
     networks:
       - {{ traefik_docker_network }}
-
-    dns:
-      - "{{ technitium_docker_ip }}"
 
     labels:
       - "traefik.enable=true"
