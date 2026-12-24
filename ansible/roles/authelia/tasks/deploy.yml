@@ -14,7 +14,7 @@
 
 - name: Generate argon2 hash for authelia admin
   ansible.builtin.shell:
-    cmd: argon2 "{{ stable_salt }}" -id -t 3 -m 16 -p 4 -e
+    cmd: argon2 "{{ stable_salt_sha512 }}" -id -t 3 -m 16 -p 4 -e
     stdin: "{{ authelia_admin_password }}"
     stdin_add_newline: false
   delegate_to: vps1
