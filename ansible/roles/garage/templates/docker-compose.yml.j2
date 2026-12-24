@@ -51,9 +51,11 @@ services:
     environment:
       TZ: "{{ timezone }}"
       GARAGE_UI_GARAGE_ADMIN_TOKEN: "{{ garage_admin_token }}"
+      SSL_CERT_FILE: "/etc/ssl/certs/ca-certificates.crt"
 
     volumes:
-      - "{{ garage_config_dir }}/config.yaml:/app/config.yaml:ro"
+      - "{{ garage_config_dir }}/garage-ui.yml:/app/config.yaml:ro"
+      - "/etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro"
 
     networks:
       - {{ traefik_docker_network }}

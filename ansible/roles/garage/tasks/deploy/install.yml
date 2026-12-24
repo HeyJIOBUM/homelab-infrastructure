@@ -34,7 +34,7 @@
 - name: Create garage-ui.config
   template:
     src: garage-ui.config.yml.j2
-    dest: "{{ garage_config_dir }}/config.yaml"
+    dest: "{{ garage_config_dir }}/garage-ui.yml"
     mode: "0644"
   notify: restart garage container
 
