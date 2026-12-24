@@ -6,25 +6,45 @@ services:
 
     environment:
       TZ: "{{ timezone }}"
-      JWT_SECRET: "{{ bytestash_jwt_secret }}"
+
       BASE_PATH: ""
-      DEBUG: "true"
       ALLOWED_HOSTS: "localhost,127.0.0.1,bytestash.{{ technitium_dns_zone }}"
-      ADMIN_USERNAMES: "admin"
+      PUBLIC_URL: "https://bytestash.{{ technitium_dns_zone }}"
+      DEBUG: "true"
+
+      NODE_EXTRA_CA_CERTS: "/etc/ssl/custom/homelab_ca.crt"
+
+      JWT_SECRET: "{{ bytestash_jwt_secret }}"
+      TOKEN_EXPIRY: "24h"
+
       ALLOW_NEW_ACCOUNTS: "true"
       DISABLE_ACCOUNTS: "false"
       DISABLE_INTERNAL_ACCOUNTS: "false"
-      TOKEN_EXPIRY: "24h"
-      OIDC_ENABLED: "false"
+
+      OIDC_ENABLED: "true"
+      OIDC_DISPLAY_NAME: "Authelia"
+      OIDC_ISSUER_URL: "https://auth.{{ technitium_dns_zone }}"
+      OIDC_CLIENT_ID: "bytestash"
+      OIDC_CLIENT_SECRET: "{{ bytestash_oidc_client_secret }}"
+      OIDC_SCOPES: "openid profile email"
+      OIDC_TOKEN_ENDPOINT_AUTH_METHOD: "client_secret_post"
 
     ports:
       - "127.0.0.1:{{ bytestash_host_port }}:5000"
 
     volumes:
       - "{{ bytestash_data_dir }}:/data/snippets"
+      - "{{ step_ca_system_ca_path }}:/etc/ssl/custom/homelab_ca.crt"
 
     networks:
       - {{ traefik_docker_network }}
+
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:5000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
 
     labels:
       - "traefik.enable=true"

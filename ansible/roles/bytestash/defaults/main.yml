@@ -3,7 +3,7 @@ bytestash_service_dir: "{{ services_path }}/bytestash"
 bytestash_data_dir: "{{ bytestash_service_dir }}/data"
 
 # config
-bytestash_tag: "1.6.0"
+bytestash_tag: "1.6.3"
 bytestash_host_port: "5005"
 
 # vault
@@ -23,6 +23,12 @@ bytestash_vault_operation_data:
         format: hex
     - ansible_name: bytestash_admin_password
       vault_name: admin_password
+      generator:
+        type: random
+        length: 32
+        format: hex
+    - ansible_name: bytestash_oidc_client_secret
+      vault_name: oidc_client_secret
       generator:
         type: random
         length: 32

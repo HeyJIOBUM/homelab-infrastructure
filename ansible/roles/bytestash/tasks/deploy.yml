@@ -47,3 +47,7 @@
     - "'Username already exists' not in admin_generate_result.json"
   changed_when: "'Username already exists' not in (admin_generate_result.json.error | default(''))"
   no_log: true
+
+- name: Give admin access
+  shell: |
+    docker exec bytestash node src/scripts/admin.js grant admin
