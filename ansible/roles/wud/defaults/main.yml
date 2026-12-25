@@ -20,3 +20,9 @@ wud_vault_operation_data:
         type: random
         length: 32
         format: hex
+    - ansible_name: wud_oidc_client_secret
+      vault_name: oidc_client_secret
+      generator:
+        type: random
+        length: 32
+        format: hex
