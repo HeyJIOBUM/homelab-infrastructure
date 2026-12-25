@@ -33,3 +33,17 @@ bytestash_vault_operation_data:
         type: random
         length: 32
         format: hex
+
+# backup
+bytestash_backup_manifest:
+  name: "bytestash"
+  enabled: true
+  paths:
+    - "{{ bytestash_data_dir }}"
+  priority: "70"
+
+  restore_hooks:
+    pre:
+      - command: "docker stop bytestash"
+    success:
+      - command: "docker start bytestash"

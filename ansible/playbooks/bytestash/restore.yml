@@ -1,0 +1,8 @@
+- name: Restore bytestash
+  hosts: all
+  become: yes
+  tasks:
+    - name: Restore bytestash
+      include_role:
+        name: bytestash
+        tasks_from: restore
