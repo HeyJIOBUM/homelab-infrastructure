@@ -24,19 +24,19 @@
     state: stopped
     enabled: false
   failed_when: false
-  when: undeploy_levels[undeploy_level] >= undeploy_levels.restore
+  when: undeploy_levels[undeploy_level] >= undeploy_levels.rollback
 
 - name: Remove zabbix agent plugin config
   file:
     path: /etc/zabbix/zabbix_agent2.d/plugins.d/postgresql.conf
     state: absent
-  when: undeploy_levels[undeploy_level] >= undeploy_levels.restore
+  when: undeploy_levels[undeploy_level] >= undeploy_levels.rollback
 
 - name: Remove zabbix agent config
   file:
     path: /etc/zabbix/zabbix_agent2.conf
     state: absent
-  when: undeploy_levels[undeploy_level] >= undeploy_levels.restore
+  when: undeploy_levels[undeploy_level] >= undeploy_levels.rollback
 
 - name: Remove zabbix-agent2 and plugins
   apt:
@@ -46,7 +46,7 @@
     state: absent
     purge: true
     autoremove: true
-  when: undeploy_levels[undeploy_level] >= undeploy_levels.restore
+  when: undeploy_levels[undeploy_level] >= undeploy_levels.rollback
 
 - name: Remove zabbix-release package
   apt:
@@ -54,7 +54,7 @@
     state: absent
     purge: true
   failed_when: false
-  when: undeploy_levels[undeploy_level] >= undeploy_levels.restore
+  when: undeploy_levels[undeploy_level] >= undeploy_levels.rollback
 
 - name: Remove zabbix apt repository files
   file:
@@ -65,10 +65,10 @@
     - /etc/apt/sources.list.d/zabbix.sources
     - /usr/share/keyrings/zabbix-archive-keyring.gpg
     - /etc/apt/trusted.gpg.d/zabbix-archive-keyring.gpg
-  when: undeploy_levels[undeploy_level] >= undeploy_levels.restore
+  when: undeploy_levels[undeploy_level] >= undeploy_levels.rollback
   register: zabbix_apt_files_removed
 
 - name: Update apt cache after removing zabbix repository
   apt:
     update_cache: true
-  when: undeploy_levels[undeploy_level] >= undeploy_levels.restore
+  when: undeploy_levels[undeploy_level] >= undeploy_levels.rollback

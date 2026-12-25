@@ -18,7 +18,7 @@
   when: undeploy_levels[undeploy_level] >= undeploy_levels.wipe
 
 - name: Remove step-cli package
-  when: undeploy_levels[undeploy_level] >= undeploy_levels.restore
+  when: undeploy_levels[undeploy_level] >= undeploy_levels.rollback
   block:
     - name: Check if step-cli is installed
       command:
@@ -52,7 +52,7 @@
         update_cache: true
 
 - name: Untrust root CA from system trust store
-  when: undeploy_levels[undeploy_level] >= undeploy_levels.restore
+  when: undeploy_levels[undeploy_level] >= undeploy_levels.rollback
   block:
     - name: Check if CA exists in target trust store
       stat:

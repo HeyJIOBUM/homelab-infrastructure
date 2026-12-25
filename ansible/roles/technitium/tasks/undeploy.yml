@@ -18,7 +18,7 @@
   when: undeploy_levels[undeploy_level] >= undeploy_levels.wipe
 
 - name: Restore system dns configuration
-  when: undeploy_levels[undeploy_level] >= undeploy_levels.restore
+  when: undeploy_levels[undeploy_level] >= undeploy_levels.rollback
   block:
     - name: Check if /etc/resolv.conf is immutable
       command: lsattr /etc/resolv.conf

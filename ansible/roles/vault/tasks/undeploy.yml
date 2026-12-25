@@ -22,4 +22,4 @@
     name: hvac
     state: absent
     virtualenv: "{{ ansible_venv_path }}"
-  when: undeploy_levels[undeploy_level] >= undeploy_levels.restore
+  when: undeploy_levels[undeploy_level] >= undeploy_levels.rollback
