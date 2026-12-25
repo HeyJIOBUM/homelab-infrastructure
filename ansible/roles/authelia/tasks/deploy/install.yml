@@ -1,0 +1,33 @@
+- name: Create authelia directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ authelia_service_dir }}"
+    - "{{ authelia_config_dir }}"
+
+- name: Create configuration.yml
+  template:
+    src: configuration.yml.j2
+    dest: "{{ authelia_config_dir }}/configuration.yml"
+    mode: "0644"
+  notify: restart authelia container
+
+- name: Create users_database.yml
+  template:
+    src: users_database.yml.j2
+    dest: "{{ authelia_config_dir }}/users_database.yml"
+    mode: "0644"
+  notify: restart authelia container
+
+- name: Create docker-compose.yml
+  template:
+    src: docker-compose.yml.j2
+    dest: "{{ authelia_service_dir }}/docker-compose.yml"
+    mode: "0644"
+
+- name: Start authelia container
+  community.docker.docker_compose_v2:
+    project_src: "{{ authelia_service_dir }}"
+    state: present

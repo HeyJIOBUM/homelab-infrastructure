@@ -1,0 +1,24 @@
+- name: Collect _authelia_pluggable_config.yml
+  find:
+    paths: "{{ role_path | dirname }}"
+    patterns: "_authelia_pluggable_config.yml"
+    file_type: file
+    recurse: true
+  delegate_to: localhost
+  run_once: true
+  become: false
+  register: collect_authelia_pluggable_configs_result
+
+- name: Extract files
+  set_fact:
+    authelia_pluggable_config_paths: "{{ collect_authelia_pluggable_configs_result.files | map(attribute='path') }}"
+
+- name: Merge found authelia pluggable configs
+  include_tasks:
+    file: deploy/_merge_single_config.yml
+  vars:
+    authelia_config_role_path: "{{ authelia_config_path | dirname | dirname }}"
+  loop: "{{ authelia_pluggable_config_paths }}"
+  loop_control:
+    loop_var: authelia_config_path
+    label: "{{ authelia_config_role_path | basename }}"
