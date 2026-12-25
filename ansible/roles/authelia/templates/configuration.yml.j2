@@ -43,7 +43,11 @@ notifier:
   filesystem:
     filename: '/config/notification.txt'
 
-{% if common_authelia_pluggable_config.oidc_clients | default([]) | length > 0 %}
+{% set has_clients = common_authelia_pluggable_config.oidc_clients | default([]) | length > 0 %}
+{% set has_policies = common_authelia_pluggable_config.oidc_claims_policies | default({}) | length > 0 %}
+{% set has_scopes = common_authelia_pluggable_config.oidc_scopes | default({}) | length > 0 %}
+
+{% if has_clients or has_policies or has_scopes %}
 identity_providers:
   oidc:
     hmac_secret: '{{ authelia_oidc_hmac_secret }}'
@@ -51,8 +55,21 @@ identity_providers:
       - algorithm: 'RS256'
         key: |
 {{ authelia_oidc_jwks_key | trim | indent(10, first=True) }}
+
+{% if has_policies %}
+    claims_policies:
+{{ common_authelia_pluggable_config.oidc_claims_policies | to_nice_yaml(indent=2) | trim | indent(8, first=True) }}
+{% endif %}
+
+{% if has_scopes %}
+    scopes:
+{{ common_authelia_pluggable_config.oidc_scopes | to_nice_yaml(indent=2) | trim | indent(8, first=True) }}
+{% endif %}
+
+{% if has_clients %}
     clients:
 {% for client in common_authelia_pluggable_config.oidc_clients %}
       - {{ client | to_nice_yaml(indent=2) | trim | indent(8, first=False) }}
 {% endfor %}
+{% endif %}
 {% endif %}

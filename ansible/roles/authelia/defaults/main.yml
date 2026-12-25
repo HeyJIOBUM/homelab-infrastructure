@@ -8,6 +8,8 @@ authelia_tag: "4.39.28"
 # config
 # concatenate with _authelia_pluggable_config var in all _authelia_pluggable_config.yml tasks
 common_authelia_pluggable_config:
+  oidc_claims_policies: {}
+  oidc_scopes: {}
   oidc_clients: []
   access_control_rules:
     # first static rule
