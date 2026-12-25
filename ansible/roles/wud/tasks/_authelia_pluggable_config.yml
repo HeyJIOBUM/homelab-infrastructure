@@ -10,7 +10,7 @@
 
 - name: "[wud] define local authelia config"
   set_fact:
-    _authelia_pluggable_config:
+    authelia_pluggable_config:
       oidc_clients:
         - client_id: "wud"
           client_name: "WUD"

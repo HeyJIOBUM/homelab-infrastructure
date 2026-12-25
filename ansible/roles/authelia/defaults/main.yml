@@ -6,7 +6,7 @@ authelia_config_dir: "{{ authelia_service_dir }}/config"
 authelia_tag: "4.39.28"
 
 # config
-# concatenate with _authelia_pluggable_config var in all _authelia_pluggable_config.yml tasks
+# concatenate with authelia_pluggable_config var in all _authelia_pluggable_config.yml tasks
 common_authelia_pluggable_config:
   oidc_claims_policies: {}
   oidc_scopes: {}

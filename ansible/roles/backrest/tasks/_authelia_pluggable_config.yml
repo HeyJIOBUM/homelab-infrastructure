@@ -1,6 +1,6 @@
 - name: "[backrest] define local authelia config"
   set_fact:
-    _authelia_pluggable_config:
+    authelia_pluggable_config:
       access_control_rules:
         - priority: 20
           domain: 'backrest.{{ technitium_dns_zone }}'

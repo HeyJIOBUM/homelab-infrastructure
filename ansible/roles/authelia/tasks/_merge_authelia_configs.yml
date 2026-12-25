@@ -1,14 +1,18 @@
-- name: Load _authelia_pluggable_config var
+- name: Clear authelia_pluggable_config before loading
+  set_fact:
+    authelia_pluggable_config: {}
+
+- name: Load authelia_pluggable_config var
   include_role:
     name: "{{ authelia_config_role_path | basename }}"
     tasks_from: _authelia_pluggable_config.yml
 
-- name: Merge _authelia_pluggable_config var into common_authelia_pluggable_config
+- name: Merge authelia_pluggable_config var into common_authelia_pluggable_config
   set_fact:
     common_authelia_pluggable_config: >-
       {{
         common_authelia_pluggable_config | combine(
-          _authelia_pluggable_config | default({}),
+          authelia_pluggable_config | default({}),
           recursive=True,
           list_merge='append'
         )

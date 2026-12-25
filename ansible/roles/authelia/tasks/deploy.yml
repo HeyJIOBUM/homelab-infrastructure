@@ -29,7 +29,7 @@
     - "{{ authelia_service_dir }}"
     - "{{ authelia_config_dir }}"
 
-- name: Collect _authelia_pluggable_config
+- name: Collect _authelia_pluggable_config.yml
   find:
     paths: "{{ role_path | dirname }}"
     patterns: "_authelia_pluggable_config.yml"
