@@ -1,3 +1,7 @@
+- name: Clear backup_manifest before loading
+  set_fact:
+    backup_manifest: {}
+
 - name: Load _backup_manifest.yml var
   include_role:
     name: "{{ backup_manifest_role_path | basename }}"
