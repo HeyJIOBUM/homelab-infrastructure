@@ -36,3 +36,9 @@ technitium_vault_operation_data:
       generator:
         type: static
         value: ""
+    - ansible_name: technitium_oidc_client_secret
+      vault_name: oidc_client_secret
+      generator:
+        type: random
+        length: 32
+        format: hex

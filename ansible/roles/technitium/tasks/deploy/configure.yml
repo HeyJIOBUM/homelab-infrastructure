@@ -116,3 +116,22 @@
       blockingType: "{{ blocking_type }}"
       blockListUrls: "{{ block_list_urls | join(',') }}"
   no_log: true
+
+- name: Enable OIDC
+  uri:
+    url: "http://127.0.0.1:{{ technitium_host_api_port }}/api/admin/sso/set"
+    method: GET
+    headers:
+      Authorization: "Bearer {{ technitium_login.json.token }}"
+    body_format: form-urlencoded
+    body:
+      ssoEnabled: "true"
+      ssoAuthority: "https://auth.{{ technitium_dns_zone }}"
+      ssoClientId: "technitium"
+      ssoClientSecret: "{{ technitium_oidc_client_secret }}"
+      ssoScopes: "groups"
+      ssoMetadataAddress: "https://auth.{{ technitium_dns_zone }}/.well-known/openid-configuration"
+      ssoAllowSignup: "true"
+      ssoAllowSignupOnlyForMappedUsers: "true"
+      ssoGroupMap: "admins|Administrators"
+  no_log: true
