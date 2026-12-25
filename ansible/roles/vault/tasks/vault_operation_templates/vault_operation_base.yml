@@ -6,7 +6,6 @@
         that:
           - vault_token | length > 0
           - vault_operation | length > 0
-          - vault_operations_supported_by_service | length > 0
           - vault_operation_data.vault_log_service_name | length > 0
           - vault_operation_data.vault_service_secrets_path | length > 0
           - vault_operation_data.vault_service_secrets is iterable
@@ -15,7 +14,6 @@
           Required params:
             vault_token
             vault_operation
-            vault_operations_supported_by_service
             vault_operation_data.vault_log_service_name
             vault_operation_data.vault_service_secrets_path
             vault_operation_data.vault_service_secrets
@@ -23,11 +21,10 @@
     - name: "[{{ vault_operation_data.vault_log_service_name }}] Check vault_operation is supported"
       assert:
         that:
-          - vault_operation in vault_operations_supported_by_service
           - vault_operation in vault_operations
         fail_msg: >-
-          vault_operation '{{ vault_operation }}' is not supported or is not exist
-          Supported: {{ vault_operations_supported_by_service | join(', ') }}
+          vault_operation '{{ vault_operation }}' is not supported
+          Supported: {{ vault_operations.keys() | join(', ') }}
 
     - name: "[{{ vault_operation_data.vault_log_service_name }}] Validate secrets schema"
       assert:

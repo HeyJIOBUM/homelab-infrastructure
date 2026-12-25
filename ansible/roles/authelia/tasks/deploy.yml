@@ -7,9 +7,7 @@
 - name: Get authelia secrets
   include_role:
     name: authelia
-    tasks_from: vault_operation
-  vars:
-    vault_operation: read
+    tasks_from: read_vault_secrets
   tags: always
 
 - name: Generate argon2 hash for authelia admin

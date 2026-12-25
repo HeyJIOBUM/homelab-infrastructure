@@ -47,17 +47,6 @@
     loop_var: backup_manifest_path
     label: "{{ backup_manifest_role_path | basename }}"
 
-- name: Generate backup scripts from manifests
-  include_role:
-    name: "{{ backup_role_path | basename }}"
-    tasks_from: _backup_manifest.yml
-  vars:
-    backup_role_path: "{{ backup_manifest_path | dirname | dirname }}"
-  loop: "{{ backup_manifest_paths }}"
-  loop_control:
-    loop_var: backup_manifest_path
-    label: "{{ backup_role_path | basename }}"
-
 - name: Add main backup script to cron
   cron:
     name: "{{ backup_cron.name }}"

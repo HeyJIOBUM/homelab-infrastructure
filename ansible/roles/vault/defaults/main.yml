@@ -59,7 +59,6 @@ encrypted_vault_admin_password: !vault |
   66333861323863643638663563393639663138623661306361613565663033356136
 
 vault_operation: ""
-vault_operations_supported_by_service: ["init", "read"]
 vault_operation_data:
   vault_log_service_name: "vault"
   vault_service_secrets_path: "infra/vault"

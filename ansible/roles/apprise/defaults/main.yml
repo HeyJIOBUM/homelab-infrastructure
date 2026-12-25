@@ -33,10 +33,6 @@ encrypted_apprise_tg_bot_path: !vault |
   35393764616238316438356162653962613531653665656233626164393334643261656636346438
   32653135643839663635
 
-apprise_vault_operations_supported_by_service:
-  - init
-  - read
-
 apprise_vault_operation_data:
   vault_log_service_name: apprise
   vault_service_secrets_path: infra/apprise

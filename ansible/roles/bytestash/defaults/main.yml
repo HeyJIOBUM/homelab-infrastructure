@@ -7,10 +7,6 @@ bytestash_tag: "1.6.3"
 bytestash_host_port: "5005"
 
 # vault
-bytestash_vault_operations_supported_by_service:
-  - init
-  - read
-
 bytestash_vault_operation_data:
   vault_log_service_name: bytestash
   vault_service_secrets_path: infra/bytestash

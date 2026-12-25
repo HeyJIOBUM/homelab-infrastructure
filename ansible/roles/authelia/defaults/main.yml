@@ -22,10 +22,6 @@ common_authelia_pluggable_config:
       priority: 999
 
 # vault
-authelia_vault_operations_supported_by_service:
-  - init
-  - read
-
 authelia_vault_operation_data:
   vault_log_service_name: authelia
   vault_service_secrets_path: infra/authelia

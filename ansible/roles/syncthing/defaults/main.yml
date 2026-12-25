@@ -18,10 +18,6 @@ syncthing_default_folders:
     path: "/data/keepass"
 
 # vault
-syncthing_vault_operations_supported_by_service:
-  - init
-  - read
-
 syncthing_vault_operation_data:
   vault_log_service_name: syncthing
   vault_service_secrets_path: infra/syncthing

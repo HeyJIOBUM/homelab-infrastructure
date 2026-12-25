@@ -48,10 +48,6 @@ encrypted_backrest_repos_password: !vault |
   66323035653030656634623463306330643361623632656435626261383261313233396562373733
   3233313439653235336462646262373062303938633331633738
 
-backrest_vault_operations_supported_by_service:
-  - init
-  - read
-
 backrest_vault_operation_data:
   vault_log_service_name: backrest
   vault_service_secrets_path: infra/backrest

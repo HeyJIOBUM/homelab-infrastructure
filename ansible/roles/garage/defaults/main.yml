@@ -60,10 +60,6 @@ garage_ui_cors_origins:
 
 #---------------------------------------------------------
 # vault
-garage_vault_operations_supported_by_service:
-  - init
-  - read
-
 garage_vault_operation_data:
   vault_log_service_name: garage
   vault_service_secrets_path: infra/garage

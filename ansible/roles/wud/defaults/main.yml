@@ -6,10 +6,6 @@ wud_data_dir: "{{ wud_service_dir }}/data"
 wud_tag: "9.8.0"
 
 # vault
-wud_vault_operations_supported_by_service:
-  - init
-  - read
-
 wud_vault_operation_data:
   vault_log_service_name: wud
   vault_service_secrets_path: infra/wud

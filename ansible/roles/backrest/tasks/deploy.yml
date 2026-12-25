@@ -7,9 +7,7 @@
 - name: Get backrest secrets
   include_role:
     name: backrest
-    tasks_from: vault_operation
-  vars:
-    vault_operation: read
+    tasks_from: read_vault_secrets
   tags: always
 
 - name: Install backrest

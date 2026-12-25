@@ -6,9 +6,7 @@
 - name: Get vault secrets
   include_role:
     name: vault
-    tasks_from: vault_operation
-  vars:
-    vault_operation: read
+    tasks_from: read_vault_secrets
 
 - name: "[vault] define local authelia config"
   set_fact:

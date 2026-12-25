@@ -16,10 +16,6 @@ zabbix_host_postgress_port: "5432"
 zabbix_host_web_port: "5050"
 
 # Vault
-zabbix_vault_operations_supported_by_service:
-  - init
-  - read
-
 zabbix_vault_operation_data:
   vault_log_service_name: zabbix
   vault_service_secrets_path: infra/zabbix
