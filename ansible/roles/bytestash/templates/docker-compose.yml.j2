@@ -51,6 +51,7 @@ services:
       - "traefik.http.routers.bytestash.rule=Host(`bytestash.{{ technitium_dns_zone }}`)"
       - "traefik.http.routers.bytestash.entrypoints=websecure"
       - "traefik.http.routers.bytestash.tls.certresolver=stepca"
+      - "traefik.http.routers.bytestash.middlewares=authelia@file"
       - "traefik.http.services.bytestash.loadbalancer.server.port=5000"
 
       - "homepage.group=Infrastructure"

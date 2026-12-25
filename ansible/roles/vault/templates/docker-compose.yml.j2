@@ -32,6 +32,7 @@ services:
       - "traefik.http.routers.vault.rule=Host(`vault.{{ technitium_dns_zone }}`)"
       - "traefik.http.routers.vault.entrypoints=websecure"
       - "traefik.http.routers.vault.tls.certresolver=stepca"
+      - "traefik.http.routers.vault.middlewares=authelia@file"
       - "traefik.http.services.vault.loadbalancer.server.port={{ vault_web_port }}"
       - "traefik.http.services.vault.loadbalancer.server.scheme={{ vault_proto }}"
       - "traefik.http.services.vault.loadBalancer.serversTransport=stepca@file"

@@ -30,6 +30,7 @@ services:
       - "traefik.http.routers.backrest.rule=Host(`backrest.{{ technitium_dns_zone }}`)"
       - "traefik.http.routers.backrest.entrypoints=websecure"
       - "traefik.http.routers.backrest.tls.certresolver=stepca"
+      - "traefik.http.routers.backrest.middlewares=authelia@file"
       - "traefik.http.services.backrest.loadbalancer.server.port={{ backrest_port }}"
 
       - "homepage.group=Infrastructure"

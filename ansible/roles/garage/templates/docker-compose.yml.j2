@@ -26,18 +26,21 @@ services:
       - "traefik.http.routers.garage-s3.entrypoints=websecure"
       - "traefik.http.routers.garage-s3.tls.certresolver=stepca"
       - "traefik.http.routers.garage-s3.service=garage-s3"
+      - "traefik.http.routers.garage-s3.middlewares=authelia@file"
       - "traefik.http.services.garage-s3.loadbalancer.server.port={{ garage_s3_port }}"
 
       - "traefik.http.routers.garage-web.rule=Host(`garage-web.{{ technitium_dns_zone }}`)"
       - "traefik.http.routers.garage-web.entrypoints=websecure"
       - "traefik.http.routers.garage-web.tls.certresolver=stepca"
       - "traefik.http.routers.garage-web.service=garage-web"
+      - "traefik.http.routers.garage-web.middlewares=authelia@file"
       - "traefik.http.services.garage-web.loadbalancer.server.port={{ garage_web_port }}"
 
       - "traefik.http.routers.garage-admin.rule=Host(`garage-admin.{{ technitium_dns_zone }}`)"
       - "traefik.http.routers.garage-admin.entrypoints=websecure"
       - "traefik.http.routers.garage-admin.tls.certresolver=stepca"
       - "traefik.http.routers.garage-admin.service=garage-admin"
+      - "traefik.http.routers.garage-admin.middlewares=authelia@file"
       - "traefik.http.services.garage-admin.loadbalancer.server.port={{ garage_admin_port }}"
 
   garage-ui:
@@ -65,6 +68,7 @@ services:
       - "traefik.http.routers.garage-ui.rule=Host(`garage-ui.{{ technitium_dns_zone }}`)"
       - "traefik.http.routers.garage-ui.entrypoints=websecure"
       - "traefik.http.routers.garage-ui.tls.certresolver=stepca"
+      - "traefik.http.routers.garage-ui.middlewares=authelia@file"
       - "traefik.http.services.garage-ui.loadbalancer.server.port={{ garage_ui_internal_port }}"
 
       - "homepage.group=Infrastructure"

@@ -29,6 +29,7 @@ services:
       - "traefik.http.routers.technitium.rule=Host(`dns.{{ technitium_dns_zone }}`)"
       - "traefik.http.routers.technitium.entrypoints=websecure"
       - "traefik.http.routers.technitium.tls.certresolver=stepca"
+      - "traefik.http.routers.technitium.middlewares=authelia@file"
       - "traefik.http.services.technitium.loadbalancer.server.port=5380"
 
       - "homepage.group=Infrastructure"

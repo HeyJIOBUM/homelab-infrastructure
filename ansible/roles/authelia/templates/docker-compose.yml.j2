@@ -15,9 +15,20 @@ services:
 
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.authelia.rule=Host(`auth.{{ technitium_dns_zone }}`)"
-      - "traefik.http.routers.authelia.entrypoints=websecure"
-      - "traefik.http.routers.authelia.tls.certresolver=stepca"
+
+      # Public api
+      - "traefik.http.routers.authelia-public.rule=Host(`auth.{{ technitium_dns_zone }}`) && (PathPrefix(`/api/oidc`) || Path(`/api/health`) || Path(`/.well-known/openid-configuration`))"
+      - "traefik.http.routers.authelia-public.entrypoints=websecure"
+      - "traefik.http.routers.authelia-public.tls.certresolver=stepca"
+      - "traefik.http.routers.authelia-public.priority=100"
+
+      # Protected ui
+      - "traefik.http.routers.authelia-protected.rule=Host(`auth.{{ technitium_dns_zone }}`)"
+      - "traefik.http.routers.authelia-protected.entrypoints=websecure"
+      - "traefik.http.routers.authelia-protected.tls.certresolver=stepca"
+      - "traefik.http.routers.authelia-protected.priority=50"
+      - "traefik.http.routers.authelia-protected.middlewares=authelia@file"
+
       - "traefik.http.services.authelia.loadbalancer.server.port=9091"
 
 networks:

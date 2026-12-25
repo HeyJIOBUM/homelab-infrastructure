@@ -35,6 +35,7 @@ services:
       - "traefik.http.routers.wud.rule=Host(`wud.{{ technitium_dns_zone }}`)"
       - "traefik.http.routers.wud.entrypoints=websecure"
       - "traefik.http.routers.wud.tls.certresolver=stepca"
+      - "traefik.http.routers.wud.middlewares=authelia@file"
       - "traefik.http.services.wud.loadbalancer.server.port=3000"
 
       - "homepage.group=Infrastructure"

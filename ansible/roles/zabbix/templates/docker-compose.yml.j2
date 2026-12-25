@@ -82,6 +82,7 @@ services:
       - "traefik.http.routers.zabbix.rule=Host(`zabbix.{{ technitium_dns_zone }}`)"
       - "traefik.http.routers.zabbix.entrypoints=websecure"
       - "traefik.http.routers.zabbix.tls.certresolver=stepca"
+      - "traefik.http.routers.zabbix.middlewares=authelia@file"
       - "traefik.http.services.zabbix.loadbalancer.server.port=8080"
 
       - "homepage.group=Infrastructure"
