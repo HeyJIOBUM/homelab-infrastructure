@@ -38,6 +38,16 @@
     backup_manifest_paths: "{{ collect_backup_manifests_result.files | map(attribute='path') }}"
 
 - name: Generate backup scripts from manifests
+  include_tasks:
+    file: deploy/_process_backup_manifest.yml
+  vars:
+    backup_manifest_role_path: "{{ backup_manifest_path | dirname | dirname }}"
+  loop: "{{ backup_manifest_paths }}"
+  loop_control:
+    loop_var: backup_manifest_path
+    label: "{{ backup_manifest_role_path | basename }}"
+
+- name: Generate backup scripts from manifests
   include_role:
     name: "{{ backup_role_path | basename }}"
     tasks_from: _backup_manifest.yml

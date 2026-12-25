@@ -1,3 +1,8 @@
+- name: Load _backup_manifest.yml var
+  include_role:
+    name: "{{ backup_manifest_role_path | basename }}"
+    tasks_from: _backup_manifest.yml
+
 - name: "[{{ backup_manifest.name }}] Validate backup manifest schema"
   assert:
     that:

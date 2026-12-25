@@ -1,6 +1,3 @@
-- name: Generate backup manifest
-  include_role:
-    name: backrest
-    tasks_from: _backup_manifest_template
-  vars:
+- name: "[syncthing] define backup manifest"
+  set_fact:
     backup_manifest: "{{ syncthing_backup_manifest }}"
