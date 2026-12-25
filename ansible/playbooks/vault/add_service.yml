@@ -7,7 +7,7 @@
         name: preflight
       vars:
         preflight_required_vars:
-          - service_name
+          - "{{ service_name }}"
   tasks:
     - name: Add vault service
       include_role:
