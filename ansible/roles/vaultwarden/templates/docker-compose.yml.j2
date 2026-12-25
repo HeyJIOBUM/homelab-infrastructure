@@ -6,12 +6,25 @@ services:
 
     environment:
       TZ: "{{ timezone }}"
-      ADMIN_TOKEN: "{{ vaultwarden_admin_token }}"
+      ADMIN_TOKEN: "{{ vaultwarden_admin_token_argon2_result.stdout | replace('$', '$$') }}"
       DOMAIN: "https://vaultwarden.{{ technitium_dns_zone }}"
+
       SIGNUPS_ALLOWED: "false"
+      SSO_ENABLED: "true"
+      SSO_ONLY: "true"
+
+      SSO_SIGNUPS_ALLOWED: "true"
+      SSO_SIGNUPS_MATCH_EMAIL: "true"
+
+      SSO_CLIENT_ID: "vaultwarden"
+      SSO_CLIENT_SECRET: "{{ vaultwarden_oidc_client_secret }}"
+      SSO_AUTHORITY: "https://auth.{{ technitium_dns_zone }}"
+      SSO_SCOPES: "profile email offline_access"
+      SSO_PKCE: "true"
 
     volumes:
       - {{ vaultwarden_data_dir }}:/data
+      - /etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro
 
     networks:
       - {{ traefik_docker_network }}

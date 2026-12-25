@@ -19,6 +19,16 @@
     - "{{ vaultwarden_service_dir }}"
     - "{{ vaultwarden_data_dir }}"
 
+- name: Generate argon2 hash for vaultwarden admin token
+  ansible.builtin.shell:
+    cmd: argon2 "{{ stable_salt_sha512 }}" -id -t 3 -m 16 -p 4 -e
+    stdin: "{{ vaultwarden_admin_token }}"
+    stdin_add_newline: false
+  delegate_to: vps1
+  register: vaultwarden_admin_token_argon2_result
+  changed_when: false
+  no_log: true
+
 - name: Create Docker Compose
   template:
     src: docker-compose.yml.j2
