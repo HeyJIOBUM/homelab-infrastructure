@@ -18,7 +18,7 @@
 - name: Upload service policy to Vault
   shell: |
     cat {{ rendered_policy.results[idx].dest }} | \
-      docker exec -i -e VAULT_TOKEN={{ vault_token }} vault \
+      docker exec -i --env-file {{ vault_root_token_env_file }} vault \
       vault policy write {{ service_name }}-{{ env }} -
   loop: "{{ service_envs }}"
   loop_control:
@@ -31,7 +31,7 @@
 
 - name: Create AppRole for service in each environment
   shell: |
-    docker exec -e VAULT_TOKEN={{ vault_token }} vault \
+    docker exec --env-file {{ vault_root_token_env_file }} vault \
       vault write auth/approle/role/{{ service_name }}-{{ env }} \
       secret_id_ttl={{ service_secret_ttl }} \
       token_ttl={{ service_token_ttl }} \
@@ -48,7 +48,7 @@
 
 - name: Initialize service path in Vault
   shell: |
-    docker exec -e VAULT_TOKEN={{ vault_token }} vault \
+    docker exec --env-file {{ vault_root_token_env_file }} vault \
       vault kv put -format=json {{ vault_kv_engine }}/{{ env }}/services/{{ service_name }} \
       service_name="{{ service_name }}" \
       environment="{{ env }}"
@@ -61,7 +61,7 @@
 
 - name: Get Role ID for service in each environment
   shell: |
-    docker exec -e VAULT_TOKEN={{ vault_token }} vault \
+    docker exec --env-file {{ vault_root_token_env_file }} vault \
       vault read -field=role_id auth/approle/role/{{ service_name }}-{{ env }}/role-id
   loop: "{{ service_envs }}"
   loop_control:
@@ -73,7 +73,7 @@
 
 - name: Get Secret ID for service in each environment
   shell: |
-    docker exec -e VAULT_TOKEN={{ vault_token }} vault \
+    docker exec --env-file {{ vault_root_token_env_file }} vault \
       vault write -f -field=secret_id auth/approle/role/{{ service_name }}-{{ env }}/secret-id
   loop: "{{ service_envs }}"
   loop_control:

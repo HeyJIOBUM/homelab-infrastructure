@@ -29,9 +29,6 @@
 - name: Deploy vault
   import_playbook: vault/deploy.yml
 
-- name: Init servicies secrets
-  import_playbook: vault/init_services_secrets.yml
-
 - name: Deploy technitium
   import_playbook: technitium/deploy.yml
 

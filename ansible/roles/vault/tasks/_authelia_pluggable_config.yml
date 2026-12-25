@@ -1,0 +1,38 @@
+- name: Login to vault
+  include_role:
+    name: vault
+    tasks_from: login
+
+- name: Get vault secrets
+  include_role:
+    name: vault
+    tasks_from: vault_operation
+  vars:
+    vault_operation: read
+
+- name: "[vault] define local authelia config"
+  set_fact:
+    _authelia_pluggable_config:
+      oidc_clients:
+        - client_id: "vault"
+          client_name: "Vault"
+          client_secret: "{{ vault_oidc_client_secret | password_hash(hashtype='sha512', salt=stable_salt_sha512) }}"
+          public: false
+          authorization_policy: "one_factor"
+          require_pkce: true
+          pkce_challenge_method: "S256"
+          redirect_uris:
+            - "{{ vault_addr }}/oidc/callback"
+            - "https://vault.{{ technitium_dns_zone }}/ui/vault/auth/oidc/oidc/callback"
+          scopes:
+            - "openid"
+            - "profile"
+            - "email"
+            - "groups"
+          response_types:
+            - "code"
+          grant_types:
+            - "authorization_code"
+          access_token_signed_response_alg: "none"
+          userinfo_signed_response_alg: "none"
+          token_endpoint_auth_method: "client_secret_basic"

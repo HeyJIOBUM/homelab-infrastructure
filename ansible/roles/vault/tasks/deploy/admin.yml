@@ -2,14 +2,14 @@
   shell: |
     echo 'path "*" {
       capabilities = ["create", "read", "update", "delete", "list", "sudo"]
-    }' | docker exec -i -e VAULT_TOKEN={{ vault_token }} vault vault policy write admin -
+    }' | docker exec -i --env-file {{ vault_root_token_env_file }} vault vault policy write admin -
   register: result
   changed_when: "'Successfully uploaded policy' in result.stdout"
   no_log: true
 
 - name: Create admin user in userpass with admin policy
   shell: |
-    docker exec -e VAULT_TOKEN={{ vault_token }} vault \
+    docker exec --env-file {{ vault_root_token_env_file }} vault \
       vault write auth/userpass/users/admin \
       password={{ vault_admin_password }} \
       policies=admin \

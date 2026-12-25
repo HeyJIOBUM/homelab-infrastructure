@@ -1,3 +1,11 @@
+- name: Check admin password is defined if needed
+  assert:
+    that:
+      - encrypted_vault_admin_password | length > 0
+    fail_msg: >-
+      encrypted_vault_admin_password is encrypted or empty
+  tags: vault-admin
+
 - name: Install hvac library
   pip:
     name: hvac
@@ -48,6 +56,30 @@
       tags: vault-configure
   tags: vault-configure
 
+- name: Create ansible token
+  include_tasks: 
+    file: deploy/ansible.yml
+    apply:
+      tags: vault-ansible
+  tags: vault-ansible
+
+- name: Init servicies secrets
+  include_tasks: 
+    file: deploy/init_services_secrets.yml
+    apply:
+      tags: vault-secrets
+  tags: vault-secrets
+
+- name: Read vault secrets
+  include_role:
+    name: vault
+    tasks_from: vault_operation
+  vars:
+    vault_operation: read
+  tags:
+    - vault-admin
+    - vault-oidc
+
 - name: Create admin creds
   include_tasks: 
     file: deploy/admin.yml
@@ -55,9 +87,9 @@
       tags: vault-admin
   tags: vault-admin
 
-- name: Create ansible token
+- name: Configure oidc
   include_tasks: 
-    file: deploy/ansible.yml
+    file: deploy/configure_oidc.yml
     apply:
-      tags: vault-ansible
-  tags: vault-ansible
+      tags: vault-oidc
+  tags: vault-oidc

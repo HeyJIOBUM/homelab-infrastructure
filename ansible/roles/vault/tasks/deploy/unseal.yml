@@ -5,20 +5,21 @@
   changed_when: false
   failed_when: false
 
-- name: Unseal Vault with 3 keys
-  shell: |
-    for i in 0 1 2; do
-      KEY=$(jq -r ".unseal_keys_b64[$i]" {{ vault_credentials_file }})
-      docker exec vault vault operator unseal $KEY
-    done
+- name: Unseal if sealed
   when: vault_sealed.stdout == "true"
-  no_log: true
+  block:
+    - name: Unseal Vault with 3 keys
+      shell: |
+        for i in 0 1 2; do
+          KEY=$(jq -r ".unseal_keys_b64[$i]" {{ vault_credentials_file }})
+          docker exec vault vault operator unseal $KEY
+        done
+      no_log: true
 
-- name: Wait for Vault to be unsealed
-  shell: |
-    docker exec vault vault status -format=json | jq -r '.sealed'
-  register: seal_status
-  until: seal_status.stdout == "false"
-  retries: 10
-  delay: 2
-  when: vault_sealed.stdout == "true"
+    - name: Wait for Vault to be unsealed
+      shell: |
+        docker exec vault vault status -format=json | jq -r '.sealed'
+      register: seal_status
+      until: seal_status.stdout == "false"
+      retries: 10
+      delay: 2

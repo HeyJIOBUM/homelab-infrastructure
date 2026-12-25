@@ -1,0 +1,60 @@
+- name: Enable OIDC auth method in Vault
+  shell: |
+    docker exec --env-file {{ vault_root_token_env_file }} vault \
+      vault auth enable oidc
+  register: enable_oidc_result
+  changed_when: "'Success' in enable_oidc_result.stdout or 'enabled' in enable_oidc_result.stdout"
+  failed_when:
+    - enable_oidc_result.rc != 0
+    - "'path is already in use' not in enable_oidc_result.stderr"
+  no_log: true
+
+- name: Configure OIDC role for Authelia admins
+  shell: |
+    docker exec -i --env-file {{ vault_root_token_env_file }} vault \
+    vault write auth/oidc/role/authelia-admin - <<EOF
+    {
+      "role_type": "oidc",
+      "user_claim": "preferred_username",
+      "bound_claims": {
+        "groups": "admins"
+      },
+      "allowed_redirect_uris": [
+        "{{ vault_addr }}/oidc/callback",
+        "https://vault.{{ technitium_dns_zone }}/ui/vault/auth/oidc/oidc/callback"
+      ],
+      "oidc_scopes": ["openid", "profile", "email", "groups"],
+      "token_policies": ["admin"],
+      "token_ttl": "1h",
+      "token_max_ttl": "8h"
+    }
+    EOF
+  register: role_oidc_admin_result
+  changed_when: "'Success' in role_oidc_admin_result.stdout or 'Data written' in role_oidc_admin_result.stdout"
+  failed_when: role_oidc_admin_result.rc != 0
+  no_log: true
+
+- name: Configure OIDC auth backend provider
+  shell: |
+    docker exec --env-file {{ vault_root_token_env_file }} vault \
+      vault write auth/oidc/config \
+        oidc_discovery_url="https://auth.{{ technitium_dns_zone }}" \
+        oidc_client_id="vault" \
+        oidc_client_secret="{{ vault_oidc_client_secret }}" \
+        default_role="authelia-admin" \
+        bound_issuer="https://auth.{{ technitium_dns_zone }}" \
+        oidc_response_types="code"
+  register: config_oidc_result
+  changed_when: "'Success' in config_oidc_result.stdout or 'Data written' in config_oidc_result.stdout"
+  ignore_errors: true
+  no_log: true
+
+- name: Warn about OIDC configuration requiring Authelia
+  debug:
+    msg: |
+      OIDC provider configuration in Vault was skipped or failed.
+      This is expected during the initial deployment if Authelia is not yet running, 
+      as Vault requires the discovery URL to be reachable.
+      After Authelia is successfully deployed and running, re-run this task with:
+      ansible-playbook playbooks/vault/deploy.yml -vv --tags vault-oidc
+  when: config_oidc_result is failed

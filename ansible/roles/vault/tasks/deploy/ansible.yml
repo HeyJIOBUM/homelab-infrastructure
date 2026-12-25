@@ -1,6 +1,6 @@
 - name: Check if ansible-admin policy exists
   shell: |
-    docker exec -e VAULT_TOKEN={{ vault_token }} vault \
+    docker exec --env-file {{ vault_root_token_env_file }} vault \
       vault policy read ansible-admin >/dev/null 2>&1 && echo "exists" || echo "missing"
   register: ansible_policy_check
   changed_when: false
@@ -10,7 +10,7 @@
 - name: Create admin policy for Ansible
   shell: |
     echo '{{ ansible_admin_policy }}' | \
-      docker exec -i -e VAULT_TOKEN={{ vault_token }} vault \
+      docker exec -i --env-file {{ vault_root_token_env_file }} vault \
       vault policy write ansible-admin -
   vars:
     ansible_admin_policy: |
@@ -52,7 +52,7 @@
 
 - name: Check if ansible AppRole exists
   shell: |
-    docker exec -e VAULT_TOKEN={{ vault_token }} vault \
+    docker exec --env-file {{ vault_root_token_env_file }} vault \
       vault read auth/approle/role/ansible >/dev/null 2>&1 && echo "exists" || echo "missing"
   register: ansible_approle_check
   changed_when: false
@@ -61,7 +61,7 @@
 
 - name: Create AppRole for Ansible
   shell: |
-    docker exec -e VAULT_TOKEN={{ vault_token }} vault \
+    docker exec --env-file {{ vault_root_token_env_file }} vault \
       vault write auth/approle/role/ansible \
       secret_id_ttl={{ ansible_secret_id_ttl }} \
       token_ttl={{ ansible_token_ttl }} \
@@ -74,7 +74,7 @@
 
 - name: Get Ansible Role ID
   shell: |
-    docker exec -e VAULT_TOKEN={{ vault_token }} vault \
+    docker exec --env-file {{ vault_root_token_env_file }} vault \
       vault read -field=role_id auth/approle/role/ansible/role-id
   register: ansible_role_id
   changed_when: false
@@ -82,7 +82,7 @@
 
 - name: Get Ansible Secret ID
   shell: |
-    docker exec -e VAULT_TOKEN={{ vault_token }} vault \
+    docker exec --env-file {{ vault_root_token_env_file }} vault \
       vault write -f -field=secret_id auth/approle/role/ansible/secret-id
   register: ansible_secret_id
   changed_when: false

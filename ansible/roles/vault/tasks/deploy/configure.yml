@@ -1,6 +1,6 @@
 - name: Enable KV v2 secret engine
   shell: |
-    docker exec -e VAULT_TOKEN={{ vault_token }} vault \
+    docker exec --env-file {{ vault_root_token_env_file }} vault \
       vault secrets enable -path={{ vault_kv_engine }} kv-v2
   register: result
   changed_when: "'Success' in result.stdout or 'enabled' in result.stdout"
@@ -11,7 +11,7 @@
 
 - name: Enable AppRole auth method
   shell: |
-    docker exec -e VAULT_TOKEN={{ vault_token }} vault \
+    docker exec --env-file {{ vault_root_token_env_file }} vault \
      vault auth enable approle
   register: result
   changed_when: "'Success' in result.stdout or 'enabled' in result.stdout"
@@ -22,7 +22,7 @@
 
 - name: Enable userpass auth method
   shell: |
-    docker exec -e VAULT_TOKEN={{ vault_token }} vault \
+    docker exec --env-file {{ vault_root_token_env_file }} vault \
       vault auth enable userpass
   register: userpass_enable
   changed_when: "'Success!' in userpass_enable.stdout"

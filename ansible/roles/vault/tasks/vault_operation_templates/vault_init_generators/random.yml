@@ -10,6 +10,13 @@
 - name: "[random] Generate random value"
   set_fact:
     "_resolved_{{ secret.vault_name }}": >-
-      {{ lookup('password', '/dev/null length=' ~ (secret.generator.length | default(32) | int)
-                ~ ' chars=' ~ (secret.generator.format | default('hex'))) }}
+      {{ lookup('password', 
+                '/dev/null length=' ~ (secret.generator.length | default(32) | int) ~ 
+                ' chars=' ~ {
+                  'hex': 'hexdigits',
+                  'alphanum': 'ascii_letters,digits',
+                  'base64': 'ascii_letters,digits,+/=',
+                  'urlsafe': 'ascii_letters,digits,-_'
+                }[secret.generator.format | default('hex')]
+                ) }}
   no_log: true

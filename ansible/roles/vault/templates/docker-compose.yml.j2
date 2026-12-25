@@ -8,11 +8,11 @@ services:
       - IPC_LOCK
     
     environment:
-      - TZ={{ timezone }}
-      - VAULT_ADDR={{ vault_proto }}://127.0.0.1:{{ vault_web_port }}
-      - VAULT_CLUSTER_ADDR={{ vault_proto }}://127.0.0.1:{{ vault_cluster_port }}
-      - VAULT_SKIP_VERIFY=true
-    
+      TZ: "{{ timezone }}"
+      VAULT_ADDR: "{{ vault_proto }}://127.0.0.1:{{ vault_web_port }}"
+      VAULT_CLUSTER_ADDR: "{{ vault_proto }}://127.0.0.1:{{ vault_cluster_port }}"
+      VAULT_CACERT: "/etc/ssl/certs/ca-certificates.crt"
+
     ports:
       - "127.0.0.1:{{ vault_host_web_port }}:{{ vault_web_port }}"
       - "{{ awg_server_ip }}:{{ vault_host_web_port }}:{{ vault_web_port }}"
@@ -22,6 +22,7 @@ services:
       - {{ vault_data_dir }}:/vault/data
       - {{ vault_snapshots_dir }}:/vault/snapshots
       - {{ vault_tls_dir }}:/vault/tls:ro
+      - "/etc/ssl/certs/ca-certificates.crt:/etc/ssl/certs/ca-certificates.crt:ro"
 
     networks:
       - {{ traefik_docker_network }}
