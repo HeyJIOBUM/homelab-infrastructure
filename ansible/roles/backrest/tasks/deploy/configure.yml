@@ -37,6 +37,11 @@
   set_fact:
     backup_manifest_paths: "{{ collect_backup_manifests_result.files | map(attribute='path') }}"
 
+- name: Remove old backup scripts
+  community.general.file_remove:
+    path: "{{ backrest_services_orchestration_dir }}"
+    pattern: "*.sh"
+
 - name: Generate backup scripts from manifests
   include_tasks:
     file: deploy/_process_backup_manifest.yml
