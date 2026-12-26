@@ -14,13 +14,6 @@
     mode: "0644"
   notify: restart authelia container
 
-- name: Create users_database.yml
-  template:
-    src: users_database.yml.j2
-    dest: "{{ authelia_config_dir }}/users_database.yml"
-    mode: "0644"
-  notify: restart authelia container
-
 - name: Create docker-compose.yml
   template:
     src: docker-compose.yml.j2

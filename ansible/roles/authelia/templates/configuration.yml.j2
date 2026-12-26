@@ -11,8 +11,19 @@ identity_validation:
     jwt_secret: '{{ authelia_jwt_secret }}'
 
 authentication_backend:
-  file:
-    path: '/config/users_database.yml'
+  ldap:
+    implementation: "lldap"
+    address: "ldap://lldap:3890"
+    base_dn: "{{ lldap_base_dn }}"
+    user: "UID=authelia,OU=people,{{ lldap_base_dn }}"
+    password: "{{ lldap_authelia_bind_password }}"
+
+    username_attribute: "uid"
+    mail_attribute: "mail"
+    display_name_attribute: "cn"
+    users_filter: "(&({username_attribute}={input})(objectClass=person))"
+    groups_filter: "(&(member={dn})(objectClass=groupOfUniqueNames))"
+    group_name_attribute: "cn"
 
 access_control:
   default_policy: 'deny'
