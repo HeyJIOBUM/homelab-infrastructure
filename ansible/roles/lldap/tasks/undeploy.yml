@@ -1,0 +1,18 @@
+- name: Check if lldap compose file exists
+  stat:
+    path: "{{ lldap_service_dir }}/docker-compose.yml"
+  register: lldap_compose
+
+- name: Stop lldap container
+  community.docker.docker_compose_v2:
+    project_src: "{{ lldap_service_dir }}"
+    state: absent
+  when:
+    - undeploy_levels[undeploy_level] >= undeploy_levels.stop
+    - lldap_compose.stat.exists
+
+- name: Remove lldap service directory
+  file:
+    path: "{{ lldap_service_dir }}"
+    state: absent
+  when: undeploy_levels[undeploy_level] >= undeploy_levels.wipe

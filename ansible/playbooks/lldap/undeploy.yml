@@ -1,0 +1,8 @@
+- name: Undeploy lldap
+  hosts: all
+  become: yes
+  tasks:
+    - name: Undeploy lldap
+      include_role:
+        name: lldap
+        tasks_from: undeploy

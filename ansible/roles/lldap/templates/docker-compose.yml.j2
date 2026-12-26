@@ -1,0 +1,41 @@
+services:
+  lldap:
+    image: lldap/lldap:{{ lldap_tag }}
+    container_name: lldap
+    restart: unless-stopped
+
+    environment:
+      TZ: "{{ timezone }}"
+
+      UID: "{{ lldap_user }}"
+      GID: "{{ lldap_group }}"
+
+      LLDAP_JWT_SECRET: "{{ lldap_jwt_secret }}"
+      LLDAP_KEY_SEED: "{{ lldap_key_seed }}"
+
+      LLDAP_LDAP_BASE_DN: "{{ technitium_dns_zone.split('.') | map('regex_replace', '^(.*)$', 'dc=\\1') | join(',') }}"
+      LLDAP_LDAP_USER_PASS: "{{ lldap_admin_password }}"
+
+    volumes:
+      - {{ lldap_data_dir }}:/data
+
+    networks:
+      - {{ traefik_docker_network }}
+
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.lldap.rule=Host(`lldap.{{ technitium_dns_zone }}`)"
+      - "traefik.http.routers.lldap.entrypoints=websecure"
+      - "traefik.http.routers.lldap.tls.certresolver=stepca"
+      - "traefik.http.routers.lldap.middlewares=authelia@file"
+      - "traefik.http.services.lldap.loadbalancer.server.port=17170"
+
+      - "homepage.group=Infrastructure"
+      - "homepage.name=lldap"
+      - "homepage.description=lldap"
+      - "homepage.icon=lldap.png"
+      - "homepage.href=https://lldap.{{ technitium_dns_zone }}"
+
+networks:
+  {{ traefik_docker_network }}:
+    external: true

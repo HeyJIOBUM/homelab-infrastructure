@@ -1,0 +1,8 @@
+- name: Deploy lldap
+  hosts: all
+  become: yes
+  tasks:
+    - name: Deploy lldap
+      include_role:
+        name: lldap
+        tasks_from: deploy

@@ -1,0 +1,47 @@
+# Dirs
+lldap_service_dir: "{{ services_path }}/lldap"
+lldap_data_dir: "{{ lldap_service_dir }}/data"
+
+# config
+lldap_tag: "v0.6.4"
+
+lldap_user: "1000"
+lldap_group: "1000"
+
+# vault
+lldap_vault_operation_data:
+  vault_log_service_name: lldap
+  vault_service_secrets_path: infra/lldap
+  vault_service_secrets:
+    - ansible_name: lldap_admin_password
+      vault_name: admin_password
+      generator:
+        type: random
+        length: 32
+        format: hex
+    - ansible_name: lldap_jwt_secret
+      vault_name: jwt_secret
+      generator:
+        type: random
+        length: 32
+        format: hex
+    - ansible_name: lldap_key_seed
+      vault_name: key_seed
+      generator:
+        type: random
+        length: 32
+        format: hex
+
+# backup
+lldap_backup_manifest:
+  name: "lldap"
+  enabled: true
+  paths:
+    - "{{ lldap_data_dir }}"
+  priority: "05"
+
+  restore_hooks:
+    pre:
+      - command: "docker stop lldap"
+    success:
+      - command: "docker start lldap"

@@ -1,0 +1,3 @@
+- name: "[lldap] define backup manifest"
+  set_fact:
+    backup_manifest: "{{ lldap_backup_manifest }}"
