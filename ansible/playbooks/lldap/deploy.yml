@@ -6,3 +6,4 @@
       include_role:
         name: lldap
         tasks_from: deploy
+      tags: always

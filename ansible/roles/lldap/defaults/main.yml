@@ -8,6 +8,23 @@ lldap_tag: "v0.6.4"
 lldap_user: "1000"
 lldap_group: "1000"
 
+lldap_host_port: "17170"
+
+lldap_inital_structure:
+  groups_to_create:
+    - admins
+  users_to_create:
+    authelia:
+      email: "authelia@{{ technitium_dns_zone }}"
+      displayName: "Authelia Service Account"
+      password: "{{ lldap_authelia_bind_password }}"
+      group: "lldap_strict_readonly"
+    sso_admin:
+      email: "kirill.nichinger@gmail.com"
+      displayName: "Homelab Admin"
+      password: "{{ lldap_sso_admin_password }}"
+      group: "admins"
+
 # vault
 lldap_vault_operation_data:
   vault_log_service_name: lldap
@@ -27,6 +44,18 @@ lldap_vault_operation_data:
         format: hex
     - ansible_name: lldap_key_seed
       vault_name: key_seed
+      generator:
+        type: random
+        length: 32
+        format: hex
+    - ansible_name: lldap_authelia_bind_password
+      vault_name: authelia_bind_password
+      generator:
+        type: random
+        length: 32
+        format: hex
+    - ansible_name: lldap_sso_admin_password
+      vault_name: sso_admin_password
       generator:
         type: random
         length: 32

@@ -1,0 +1,1 @@
+lldap_base_dn: "{{ technitium_dns_zone.split('.') | map('regex_replace', '^(.*)$', 'dc=\\1') | join(',') }}"

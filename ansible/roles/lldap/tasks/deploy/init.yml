@@ -1,0 +1,142 @@
+- name: Get lldap jwt token
+  uri:
+    url: "http://127.0.0.1:{{ lldap_host_port }}/auth/simple/login"
+    method: POST
+    body_format: json
+    body:
+      username: "admin"
+      password: "{{ lldap_admin_password }}"
+    status_code: 200
+  register: lldap_login_result
+  no_log: true
+
+- name: Extract JWT Token
+  set_fact:
+    lldap_jwt_token: "{{ lldap_login_result.json.token }}"
+  no_log: true
+
+- name: Get all groups
+  uri:
+    url: "http://127.0.0.1:{{ lldap_host_port }}/api/graphql"
+    method: POST
+    headers:
+      Authorization: "Bearer {{ lldap_jwt_token }}"
+      Content-Type: "application/json"
+    body_format: json
+    body:
+      query: |
+        query { groups { id displayName } }
+    status_code: 200
+  register: lldap_get_groups_result
+
+- name: Create missing groups
+  uri:
+    url: "http://127.0.0.1:{{ lldap_host_port }}/api/graphql"
+    method: POST
+    headers:
+      Authorization: "Bearer {{ lldap_jwt_token }}"
+      Content-Type: "application/json"
+    body_format: json
+    body:
+      query: |
+        mutation {
+          createGroup(name: "{{ item }}") {
+            id
+            displayName
+          }
+        }
+    status_code: 200
+  loop: "{{ lldap_inital_structure.groups_to_create }}"
+  when: item not in (lldap_get_groups_result.json.data.groups | map(attribute='displayName') | list)
+
+- name: Update all groups
+  uri:
+    url: "http://127.0.0.1:{{ lldap_host_port }}/api/graphql"
+    method: POST
+    headers:
+      Authorization: "Bearer {{ lldap_jwt_token }}"
+      Content-Type: "application/json"
+    body_format: json
+    body:
+      query: |
+        query {
+          groups {
+            id
+            displayName
+          }
+        }
+    status_code: 200
+  register: lldap_get_groups_result
+
+- name: Get all users
+  uri:
+    url: "http://127.0.0.1:{{ lldap_host_port }}/api/graphql"
+    method: POST
+    headers:
+      Authorization: "Bearer {{ lldap_jwt_token }}"
+      Content-Type: "application/json"
+    body_format: json
+    body:
+      query: |
+        query { users { id } }
+    status_code: 200
+  register: lldap_get_users_result
+
+- name: Create missing users
+  uri:
+    url: "http://127.0.0.1:{{ lldap_host_port }}/api/graphql"
+    method: POST
+    headers:
+      Authorization: "Bearer {{ lldap_jwt_token }}"
+      Content-Type: "application/json"
+    body_format: json
+    body:
+      query: |
+        mutation {
+          createUser(user: {
+            id: "{{ item.key }}",
+            email: "{{ item.value.email }}",
+            displayName: "{{ item.value.displayName }}"
+          }) { id }
+        }
+    status_code: 200
+  loop: "{{ lldap_inital_structure.users_to_create | dict2items }}"
+  when: item.key not in (lldap_get_users_result.json.data.users | map(attribute='id') | list)
+
+- name: Add users to groups
+  uri:
+    url: "http://127.0.0.1:{{ lldap_host_port }}/api/graphql"
+    method: POST
+    headers:
+      Authorization: "Bearer {{ lldap_jwt_token }}"
+      Content-Type: "application/json"
+    body_format: json
+    body:
+      query: |
+        mutation {
+          addUserToGroup(
+            userId: "{{ item.key }}",
+            groupId: {{ (lldap_get_groups_result.json.data.groups | selectattr('displayName', 'equalto', item.value.group) | map(attribute='id') | first) }}
+          ) {
+            ok
+          }
+        }
+    status_code: 200
+  loop: "{{ lldap_inital_structure.users_to_create | dict2items }}"
+  when: item.key not in (lldap_get_users_result.json.data.users | map(attribute='id') | list)
+
+- name: Set passwords for declared users
+  command:
+    cmd: >
+      docker exec lldap /app/lldap_set_password
+      -b http://127.0.0.1:{{ lldap_host_port }}
+      --token="{{ lldap_jwt_token }}"
+      -u {{ item.key }}
+      -p "{{ item.value.password }}"
+  loop: "{{ lldap_inital_structure.users_to_create | dict2items }}"
+  register: set_password_result
+  no_log: true
+
+- name: Clear JWT token from memory
+  set_fact:
+    lldap_jwt_token: null
